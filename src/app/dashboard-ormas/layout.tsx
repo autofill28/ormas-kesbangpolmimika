@@ -4,11 +4,12 @@ import React from 'react';
 import { DashboardProvider } from '@/context/DashboardContext';
 import OrmasSidebar from '@/components/dashboard/OrmasSidebar';
 import OrmasHeader from '@/components/dashboard/OrmasHeader';
+import DashboardPageTransition from '@/components/dashboard/DashboardPageTransition';
 
 function OrmasDashboardLayoutContent({ children }: { children: React.ReactNode }) {
   return (
     <div className="h-screen w-full bg-slate-100/80 dark:bg-slate-950 text-slate-800 dark:text-slate-200 flex font-sans antialiased overflow-hidden transition-colors duration-200">
-      {/* Sidebar Ormas (3 Fitur: Beranda, Organisasi, Profil) */}
+      {/* Sidebar Ormas */}
       <OrmasSidebar />
 
       {/* Main Content Area */}
@@ -17,8 +18,8 @@ function OrmasDashboardLayoutContent({ children }: { children: React.ReactNode }
         <OrmasHeader />
 
         {/* Scrollable Page Content Area */}
-        <main className="flex-1 overflow-y-auto p-4 sm:p-6 lg:p-8 w-full space-y-6">
-          {children}
+        <main className="flex-1 overflow-y-auto p-3.5 sm:p-5 w-full">
+          <DashboardPageTransition>{children}</DashboardPageTransition>
         </main>
       </div>
     </div>

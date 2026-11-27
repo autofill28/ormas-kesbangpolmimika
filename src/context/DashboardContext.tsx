@@ -38,7 +38,7 @@ export function DashboardProvider({ children }: { children: React.ReactNode }) {
         setMobileOpen,
       }}
     >
-      <div className={isDarkMode ? 'dark' : ''}>{children}</div>
+      <div className={`${isDarkMode ? 'dark ' : ''}w-full min-h-full`}>{children}</div>
     </DashboardContext.Provider>
   );
 }

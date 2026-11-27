@@ -21,21 +21,40 @@ export default function OrganisasiPage() {
   const [copiedText, setCopiedText] = useState<string | null>(null);
   const [showExportMenu, setShowExportMenu] = useState(false);
 
-  useEffect(() => {
-    async function loadOrmas() {
-      try {
-        const res = await fetch('/api/ormas', { cache: 'no-store' });
-        const json = await res.json();
-        if (json.success && Array.isArray(json.data)) {
-          setOrmasData(json.data);
-        }
-      } catch (err) {
-        console.error('Failed to load ormas from API:', err);
-      } finally {
-        setIsLoading(false);
+  // Add Ormas Modal State
+  const [showAddModal, setShowAddModal] = useState(false);
+  const [isSavingNew, setIsSavingNew] = useState(false);
+  const [addError, setAddError] = useState('');
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+  const [newOrmasForm, setNewOrmasForm] = useState({
+    namaOrmas: '',
+    singkatan: '',
+    jenisOrmas: 'ORMAS',
+    ketuaUmum: '',
+    alamat: '',
+    distrik: 'Mimika Baru',
+    telepon: '',
+    email: '',
+    nomorSkt: '',
+    statusSkt: 'Aktif',
+  });
+
+  const loadOrmasList = async () => {
+    try {
+      const res = await fetch('/api/ormas', { cache: 'no-store' });
+      const json = await res.json();
+      if (json.success && Array.isArray(json.data)) {
+        setOrmasData(json.data);
       }
+    } catch (err) {
+      console.error('Failed to load ormas from API:', err);
+    } finally {
+      setIsLoading(false);
     }
-    loadOrmas();
+  };
+
+  useEffect(() => {
+    loadOrmasList();
 
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -43,6 +62,50 @@ export default function OrganisasiPage() {
       if (q) setSearchTerm(q);
     }
   }, []);
+
+  const handleCreateOrmas = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setAddError('');
+    if (!newOrmasForm.namaOrmas.trim()) {
+      setAddError('Nama Organisasi wajib diisi.');
+      return;
+    }
+
+    setIsSavingNew(true);
+    try {
+      const res = await fetch('/api/ormas', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newOrmasForm),
+      });
+      const json = await res.json();
+      if (!json.success) {
+        setAddError(json.message || 'Gagal menyimpan data Ormas.');
+        return;
+      }
+
+      await loadOrmasList();
+      setShowAddModal(false);
+      setNewOrmasForm({
+        namaOrmas: '',
+        singkatan: '',
+        jenisOrmas: 'ORMAS',
+        ketuaUmum: '',
+        alamat: '',
+        distrik: 'Mimika Baru',
+        telepon: '',
+        email: '',
+        nomorSkt: '',
+        statusSkt: 'Aktif',
+      });
+      setToastMsg(`Data "${json.data?.namaOrmas || newOrmasForm.namaOrmas}" berhasil ditambahkan!`);
+      setTimeout(() => setToastMsg(null), 3500);
+    } catch {
+      setAddError('Terjadi kesalahan saat menyimpan data Ormas.');
+    } finally {
+      setIsSavingNew(false);
+    }
+  };
 
   // Keyboard shortcut (Escape) to close detail modal
   useEffect(() => {
@@ -192,8 +255,21 @@ export default function OrganisasiPage() {
           </p>
         </div>
 
-        {/* Tombol Ekspor & Cetak */}
+        {/* Tombol Tambah, Ekspor & Cetak */}
         <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setAddError('');
+              setShowAddModal(true);
+            }}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 active:bg-blue-700 rounded-lg shadow-xs transition-colors cursor-pointer"
+          >
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
+            </svg>
+            <span>Tambah Data Ormas</span>
+          </button>
           {/* Dropdown Ekspor Excel Full Data (2 Kategori) */}
           <div className="relative inline-flex items-center">
             <div className="inline-flex rounded-lg overflow-hidden border border-emerald-300 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/40 shadow-xs">
@@ -654,6 +730,209 @@ export default function OrganisasiPage() {
                 Tutup
               </button>
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Toast Notification */}
+      {toastMsg && (
+        <div className="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-lg flex items-center gap-2">
+          <span>✓</span>
+          <span>{toastMsg}</span>
+        </div>
+      )}
+
+      {/* Modal Tambah Data Ormas Baru */}
+      {showAddModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/60 overflow-y-auto modal-backdrop">
+          <div className="bg-white dark:bg-slate-900 w-full max-w-xl rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/80 dark:bg-slate-950/50">
+              <div>
+                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                  Input Data Organisasi Kemasyarakatan
+                </h2>
+                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  Tambahkan data Ormas langsung ke direktori Kesbangpol Kabupaten Mimika.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowAddModal(false)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+
+            <form onSubmit={handleCreateOrmas} className="p-5 space-y-3.5 overflow-y-auto text-xs">
+              {addError && (
+                <div className="p-3 rounded-xl bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-800 text-rose-600 dark:text-rose-400 font-semibold">
+                  {addError}
+                </div>
+              )}
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2 space-y-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300">
+                    Nama Organisasi <span className="text-rose-500">*</span>
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={newOrmasForm.namaOrmas}
+                    onChange={(e) => setNewOrmasForm({ ...newOrmasForm, namaOrmas: e.target.value })}
+                    placeholder="Contoh: Pemuda Peduli Lingkungan Mimika"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300">
+                    Singkatan
+                  </label>
+                  <input
+                    type="text"
+                    value={newOrmasForm.singkatan}
+                    onChange={(e) => setNewOrmasForm({ ...newOrmasForm, singkatan: e.target.value })}
+                    placeholder="PPLM"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300">
+                    Jenis / Bidang Ormas
+                  </label>
+                  <select
+                    value={newOrmasForm.jenisOrmas}
+                    onChange={(e) => setNewOrmasForm({ ...newOrmasForm, jenisOrmas: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="ORMAS">ORMAS</option>
+                    <option value="Kepemudaan">Kepemudaan</option>
+                    <option value="Keagamaan">Keagamaan</option>
+                    <option value="Kebudayaan">Kebudayaan &amp; Adat</option>
+                    <option value="Profesi">Profesi</option>
+                    <option value="Sosial Kemasyarakatan">Sosial Kemasyarakatan</option>
+                    <option value="Lingkungan Hidup">Lingkungan Hidup</option>
+                    <option value="FKUB">FKUB</option>
+                  </select>
+                </div>
+                <div className="space-y-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300">
+                    Nama Ketua Umum
+                  </label>
+                  <input
+                    type="text"
+                    value={newOrmasForm.ketuaUmum}
+                    onChange={(e) => setNewOrmasForm({ ...newOrmasForm, ketuaUmum: e.target.value })}
+                    placeholder="Nama pimpinan organisasi"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300">
+                    Distrik
+                  </label>
+                  <input
+                    type="text"
+                    value={newOrmasForm.distrik}
+                    onChange={(e) => setNewOrmasForm({ ...newOrmasForm, distrik: e.target.value })}
+                    placeholder="Mimika Baru"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300">
+                    Status SKT
+                  </label>
+                  <select
+                    value={newOrmasForm.statusSkt}
+                    onChange={(e) => setNewOrmasForm({ ...newOrmasForm, statusSkt: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  >
+                    <option value="Aktif">Aktif (Resmi)</option>
+                    <option value="Menunggu Verifikasi">Menunggu Verifikasi</option>
+                    <option value="Proses Perpanjangan">Proses Perpanjangan</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <label className="block font-bold text-slate-700 dark:text-slate-300">
+                  Alamat Sekretariat
+                </label>
+                <input
+                  type="text"
+                  value={newOrmasForm.alamat}
+                  onChange={(e) => setNewOrmasForm({ ...newOrmasForm, alamat: e.target.value })}
+                  placeholder="Jl. Cenderawasih No. 10, Timika"
+                  className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                />
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="space-y-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300">
+                    No. Telepon
+                  </label>
+                  <input
+                    type="text"
+                    value={newOrmasForm.telepon}
+                    onChange={(e) => setNewOrmasForm({ ...newOrmasForm, telepon: e.target.value })}
+                    placeholder="0812-xxxx-xxxx"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300">
+                    Email Resmi
+                  </label>
+                  <input
+                    type="email"
+                    value={newOrmasForm.email}
+                    onChange={(e) => setNewOrmasForm({ ...newOrmasForm, email: e.target.value })}
+                    placeholder="email@ormas.or.id"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="block font-bold text-slate-700 dark:text-slate-300">
+                    Nomor SKT (Opsional)
+                  </label>
+                  <input
+                    type="text"
+                    value={newOrmasForm.nomorSkt}
+                    onChange={(e) => setNewOrmasForm({ ...newOrmasForm, nomorSkt: e.target.value })}
+                    placeholder="Otomatis jika aktif"
+                    className="w-full px-3 py-2 rounded-lg bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                  />
+                </div>
+              </div>
+
+              <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowAddModal(false)}
+                  className="px-4 py-2 rounded-lg font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                >
+                  Batal
+                </button>
+                <button
+                  type="submit"
+                  disabled={isSavingNew}
+                  className="px-5 py-2 rounded-lg font-bold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-50"
+                >
+                  {isSavingNew ? 'Menyimpan...' : 'Simpan Data Ormas'}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}

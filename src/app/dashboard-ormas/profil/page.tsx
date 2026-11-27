@@ -1,12 +1,10 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import ProfilLoading from '@/app/dashboard-ormas/profil/loading';
 import { INITIAL_USER_ORMAS } from '@/data/ormas-dashboard-data';
 import { UserOrmasProfile } from '@/types/ormas-dashboard';
 
 export default function OrmasProfilPage() {
-  const [isLoading, setIsLoading] = useState(true);
   const [saved, setSaved] = useState(false);
   const [userProfile, setUserProfile] = useState<UserOrmasProfile>(INITIAL_USER_ORMAS);
 
@@ -48,8 +46,6 @@ export default function OrmasProfilPage() {
     } catch (err) {
       console.error('Error reading kesbangpol_user in profil:', err);
     }
-    const timer = setTimeout(() => setIsLoading(false), 250);
-    return () => clearTimeout(timer);
   }, []);
 
   const handleProfileSubmit = (e: React.FormEvent) => {
@@ -108,10 +104,6 @@ export default function OrmasProfilPage() {
     setConfirmPassword('');
     setTimeout(() => setPasswordFeedback(''), 3500);
   };
-
-  if (isLoading) {
-    return <ProfilLoading />;
-  }
 
   return (
     <div className="space-y-6 w-full pb-10">

@@ -25,7 +25,6 @@ export default function PengajuanPage() {
 
   // UI state: 'card' (Grid Kartu) atau 'table' (Tabel)
   const [viewMode, setViewMode] = useState<'card' | 'table'>('card');
-  const [showGuide, setShowGuide] = useState(true);
   const [copiedTicket, setCopiedTicket] = useState<string | null>(null);
   const [toastMessage, setToastMessage] = useState<string | null>(null);
   const [previewSubmission, setPreviewSubmission] = useState<OrmasSubmission | null>(null);
@@ -334,296 +333,93 @@ export default function PengajuanPage() {
         </div>
       )}
 
-      {/* Header Utama yang Ramah & Jelas */}
-      <div className="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200/90 dark:border-slate-800 p-6 sm:p-8 shadow-xs transition-colors">
-        <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-          <div className="space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-blue-300 border border-blue-200/80 dark:border-blue-800">
-                <span className="w-2 h-2 rounded-full bg-blue-600 animate-pulse" />
-                Badan Kesbangpol Kab. Mimika
-              </span>
-              <span className="text-[11px] font-semibold text-slate-500 dark:text-slate-400">
-                Pusat Pelayanan SKT Ormas
-              </span>
-            </div>
+      {/* Header Halaman Ringkas */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+            Daftar &amp; Verifikasi Pengajuan Ormas
+          </h1>
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Periksa kelengkapan 8 dokumen persyaratan dan tetapkan status verifikasi SKT.
+          </p>
+        </div>
 
-            <h1 className="text-2xl sm:text-3xl font-black text-slate-900 dark:text-white tracking-tight">
-              Daftar &amp; Verifikasi Pengajuan Ormas
-            </h1>
-
-            <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 max-w-3xl leading-relaxed">
-              Kelola, periksa kelengkapan 8 dokumen legalitas, dan tetapkan status persetujuan permohonan SKT dari seluruh Organisasi Kemasyarakatan di Kabupaten Mimika.
-            </p>
-          </div>
-
-          {/* Tombol Aksi Cepat di Header */}
-          <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-            <button
-              onClick={() => loadData(true)}
-              disabled={isRefreshing}
-              title="Perbarui dan sinkronkan data terbaru dari server"
-              className="inline-flex items-center gap-2 px-3.5 py-2.5 text-xs font-bold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-all border border-slate-200 dark:border-slate-700 cursor-pointer disabled:opacity-50"
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <button
+            onClick={() => loadData(true)}
+            disabled={isRefreshing}
+            title="Perbarui data terbaru dari server"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors border border-slate-200 dark:border-slate-700 cursor-pointer disabled:opacity-50"
+          >
+            <svg
+              className={`w-3.5 h-3.5 text-slate-500 ${isRefreshing ? 'animate-spin' : ''}`}
+              fill="none"
+              stroke="currentColor"
+              viewBox="0 0 24 24"
             >
-              <svg
-                className={`w-4 h-4 text-slate-600 dark:text-slate-400 ${isRefreshing ? 'animate-spin' : ''}`}
-                fill="none"
-                stroke="currentColor"
-                viewBox="0 0 24 24"
-              >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
-                />
-              </svg>
-              <span>{isRefreshing ? 'Menyinkronkan...' : 'Muat Ulang'}</span>
-            </button>
+              <path
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth={2}
+                d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"
+              />
+            </svg>
+            <span>{isRefreshing ? 'Menyinkronkan...' : 'Muat Ulang'}</span>
+          </button>
 
-            <button
-              onClick={handleExportCsv}
-              title="Unduh seluruh rekapitulasi data ke format Excel / CSV"
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 rounded-xl transition-all border border-emerald-200 dark:border-emerald-800 cursor-pointer shadow-2xs"
-            >
-              <svg className="w-4 h-4 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-              <span>Ekspor Excel/CSV</span>
-            </button>
+          <button
+            onClick={handleExportCsv}
+            title="Unduh rekapitulasi ke Excel / CSV"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/40 rounded-lg transition-colors border border-emerald-200 dark:border-emerald-800 cursor-pointer"
+          >
+            <span>Ekspor CSV</span>
+          </button>
 
-            <button
-              onClick={handlePrintPdf}
-              title="Cetak rekapitulasi pengajuan resmi sebagai dokumen PDF"
-              className="inline-flex items-center gap-2 px-4 py-2.5 text-xs font-bold text-blue-700 dark:text-sky-300 bg-blue-50 dark:bg-blue-950/50 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-xl transition-all border border-blue-200 dark:border-blue-800 cursor-pointer shadow-2xs"
-            >
-              <svg className="w-4 h-4 text-blue-600 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-              </svg>
-              <span>Cetak Rekap PDF</span>
-            </button>
-          </div>
+          <button
+            onClick={handlePrintPdf}
+            title="Cetak rekapitulasi PDF"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 rounded-lg transition-colors border border-slate-200 dark:border-slate-700 cursor-pointer"
+          >
+            <span>Cetak PDF</span>
+          </button>
         </div>
       </div>
 
-      {/* Kartu Ringkasan Status Interaktif (Bisa Langsung Diklik untuk Filter) */}
-      <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3.5 sm:gap-4">
-        {/* 1. Semua Pengajuan */}
-        <button
-          type="button"
-          onClick={() => setSelectedStatus('all')}
-          className={`p-4 sm:p-5 rounded-2xl text-left transition-all border relative cursor-pointer ${
-            selectedStatus === 'all'
-              ? 'bg-slate-900 text-white border-slate-900 shadow-md ring-2 ring-slate-400/40 dark:bg-blue-600 dark:border-blue-600'
-              : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-slate-200/90 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 hover:shadow-2xs'
-          }`}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span
-              className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${
-                selectedStatus === 'all'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300'
-              }`}
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-              </svg>
-            </span>
-            {selectedStatus === 'all' && (
-              <span className="text-[10px] font-black uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-md">
-                Dipilih
-              </span>
-            )}
-          </div>
-          <div className="text-2xl sm:text-3xl font-black leading-none">{counts.all}</div>
-          <div className={`text-xs font-bold mt-1.5 ${selectedStatus === 'all' ? 'text-slate-200 dark:text-white' : 'text-slate-600 dark:text-slate-400'}`}>
-            Semua Pengajuan
-          </div>
-          <p className={`text-[10px] mt-1 truncate ${selectedStatus === 'all' ? 'text-slate-300 dark:text-blue-100' : 'text-slate-400'}`}>
-            Total keseluruhan berkas
-          </p>
-        </button>
-
-        {/* 2. Menunggu Verifikasi (Highlight Penting) */}
-        <button
-          type="button"
-          onClick={() => setSelectedStatus('menunggu')}
-          className={`p-4 sm:p-5 rounded-2xl text-left transition-all border relative cursor-pointer ${
-            selectedStatus === 'menunggu'
-              ? 'bg-blue-600 text-white border-blue-600 shadow-md ring-2 ring-blue-300 dark:ring-blue-700'
-              : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-blue-200/90 dark:border-blue-900/40 hover:border-blue-300 hover:shadow-2xs'
-          }`}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span
-              className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${
-                selectedStatus === 'menunggu'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-blue-50 text-blue-600 dark:bg-blue-950/80 dark:text-blue-300'
-              }`}
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </span>
-            {counts.menunggu > 0 && (
-              <span className={`text-[10px] font-black uppercase tracking-wider px-2 py-0.5 rounded-md ${
-                selectedStatus === 'menunggu' ? 'bg-white text-blue-700' : 'bg-blue-100 text-blue-800 dark:bg-blue-900/60 dark:text-blue-300'
-              }`}>
-                Perlu Ditinjau
-              </span>
-            )}
-          </div>
-          <div className="text-2xl sm:text-3xl font-black leading-none">{counts.menunggu}</div>
-          <div className={`text-xs font-bold mt-1.5 ${selectedStatus === 'menunggu' ? 'text-white' : 'text-blue-700 dark:text-blue-300'}`}>
-            Menunggu Verifikasi
-          </div>
-          <p className={`text-[10px] mt-1 truncate ${selectedStatus === 'menunggu' ? 'text-blue-100' : 'text-slate-400'}`}>
-            Prioritas pemeriksaan berkas
-          </p>
-        </button>
-
-        {/* 3. Sedang Diproses */}
-        <button
-          type="button"
-          onClick={() => setSelectedStatus('proses')}
-          className={`p-4 sm:p-5 rounded-2xl text-left transition-all border relative cursor-pointer ${
-            selectedStatus === 'proses'
-              ? 'bg-amber-600 text-white border-amber-600 shadow-md ring-2 ring-amber-300 dark:ring-amber-700'
-              : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-amber-200/90 dark:border-amber-900/40 hover:border-amber-300 hover:shadow-2xs'
-          }`}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span
-              className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${
-                selectedStatus === 'proses'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-amber-50 text-amber-600 dark:bg-amber-950/80 dark:text-amber-300'
-              }`}
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-              </svg>
-            </span>
-            {selectedStatus === 'proses' && (
-              <span className="text-[10px] font-black uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-md">
-                Dipilih
-              </span>
-            )}
-          </div>
-          <div className="text-2xl sm:text-3xl font-black leading-none">{counts.proses}</div>
-          <div className={`text-xs font-bold mt-1.5 ${selectedStatus === 'proses' ? 'text-white' : 'text-amber-700 dark:text-amber-300'}`}>
-            Sedang Diproses
-          </div>
-          <p className={`text-[10px] mt-1 truncate ${selectedStatus === 'proses' ? 'text-amber-100' : 'text-slate-400'}`}>
-            Verifikasi administrasi/lapangan
-          </p>
-        </button>
-
-        {/* 4. Disetujui / SKT Terbit */}
-        <button
-          type="button"
-          onClick={() => setSelectedStatus('disetujui')}
-          className={`p-4 sm:p-5 rounded-2xl text-left transition-all border relative cursor-pointer ${
-            selectedStatus === 'disetujui'
-              ? 'bg-emerald-600 text-white border-emerald-600 shadow-md ring-2 ring-emerald-300 dark:ring-emerald-700'
-              : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-emerald-200/90 dark:border-emerald-900/40 hover:border-emerald-300 hover:shadow-2xs'
-          }`}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span
-              className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${
-                selectedStatus === 'disetujui'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-emerald-50 text-emerald-600 dark:bg-emerald-950/80 dark:text-emerald-300'
-              }`}
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-              </svg>
-            </span>
-            {selectedStatus === 'disetujui' && (
-              <span className="text-[10px] font-black uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-md">
-                Dipilih
-              </span>
-            )}
-          </div>
-          <div className="text-2xl sm:text-3xl font-black leading-none">{counts.disetujui}</div>
-          <div className={`text-xs font-bold mt-1.5 ${selectedStatus === 'disetujui' ? 'text-white' : 'text-emerald-700 dark:text-emerald-300'}`}>
-            Disetujui / SKT Terbit
-          </div>
-          <p className={`text-[10px] mt-1 truncate ${selectedStatus === 'disetujui' ? 'text-emerald-100' : 'text-slate-400'}`}>
-            SKT resmi telah diterbitkan
-          </p>
-        </button>
-
-        {/* 5. Perlu Perbaikan / Ditolak */}
-        <button
-          type="button"
-          onClick={() => setSelectedStatus('ditolak')}
-          className={`col-span-2 sm:col-span-1 p-4 sm:p-5 rounded-2xl text-left transition-all border relative cursor-pointer ${
-            selectedStatus === 'ditolak'
-              ? 'bg-rose-600 text-white border-rose-600 shadow-md ring-2 ring-rose-300 dark:ring-rose-700'
-              : 'bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 border-rose-200/90 dark:border-rose-900/40 hover:border-rose-300 hover:shadow-2xs'
-          }`}
-        >
-          <div className="flex items-center justify-between mb-2">
-            <span
-              className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-xs ${
-                selectedStatus === 'ditolak'
-                  ? 'bg-white/20 text-white'
-                  : 'bg-rose-50 text-rose-600 dark:bg-rose-950/80 dark:text-rose-300'
-              }`}
-            >
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </span>
-            {selectedStatus === 'ditolak' && (
-              <span className="text-[10px] font-black uppercase tracking-wider bg-white/20 px-2 py-0.5 rounded-md">
-                Dipilih
-              </span>
-            )}
-          </div>
-          <div className="text-2xl sm:text-3xl font-black leading-none">{counts.ditolak}</div>
-          <div className={`text-xs font-bold mt-1.5 ${selectedStatus === 'ditolak' ? 'text-white' : 'text-rose-700 dark:text-rose-300'}`}>
-            Perlu Revisi / Ditolak
-          </div>
-          <p className={`text-[10px] mt-1 truncate ${selectedStatus === 'ditolak' ? 'text-rose-100' : 'text-slate-400'}`}>
-            Berkas kurang / ditolak
-          </p>
-        </button>
-      </div>
-
-      {/* Petunjuk Alur Verifikasi Ringkas (Bisa di-expand/collapse) */}
-      {showGuide && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-sky-50 dark:bg-sky-950/30 border border-sky-200 dark:border-sky-800/60 text-sky-900 dark:text-sky-200 transition-colors shadow-2xs">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-sky-500 text-white flex items-center justify-center shrink-0 shadow-xs font-bold text-sm">
-                💡
-              </div>
-              <div className="space-y-1">
-                <h3 className="text-xs sm:text-sm font-bold text-sky-950 dark:text-white">
-                  Panduan Alur Verifikasi untuk Petugas &amp; Tim Kesbangpol
-                </h3>
-                <p className="text-[11px] sm:text-xs text-sky-800/90 dark:text-sky-300/90 leading-relaxed">
-                  Ikuti 4 langkah mudah: <strong>1.</strong> Pilih status <em className="font-semibold">Menunggu Verifikasi</em> di atas &rarr; <strong>2.</strong> Klik tombol <em className="font-semibold">Tinjau Berkas</em> pada ormas &rarr; <strong>3.</strong> Periksa kelengkapan 8 dokumen persyaratan &rarr; <strong>4.</strong> Tentukan status verifikasi (Disetujui, Verifikasi Lapangan, atau Revisi Berkas).
-                </p>
-              </div>
-            </div>
+      {/* Tab Filter Status Ringkas */}
+      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+        {[
+          { id: 'all', label: 'Semua', count: counts.all },
+          { id: 'menunggu', label: 'Menunggu Verifikasi', count: counts.menunggu },
+          { id: 'proses', label: 'Sedang Diproses', count: counts.proses },
+          { id: 'disetujui', label: 'Disetujui / SKT Terbit', count: counts.disetujui },
+          { id: 'ditolak', label: 'Revisi / Ditolak', count: counts.ditolak },
+        ].map((tab) => {
+          const active = selectedStatus === tab.id;
+          return (
             <button
+              key={tab.id}
               type="button"
-              onClick={() => setShowGuide(false)}
-              className="text-sky-600 hover:text-sky-800 dark:text-sky-400 text-xs font-bold shrink-0 p-1"
-              title="Tutup panduan"
+              onClick={() => setSelectedStatus(tab.id)}
+              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold transition-colors whitespace-nowrap border cursor-pointer ${
+                active
+                  ? 'bg-slate-900 text-white border-slate-900 dark:bg-blue-600 dark:border-blue-600'
+                  : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800'
+              }`}
             >
-              &times; Tutup
+              <span>{tab.label}</span>
+              <span
+                className={`px-1.5 py-0.5 rounded text-[10px] font-bold tabular-nums ${
+                  active
+                    ? 'bg-white/20 text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300'
+                }`}
+              >
+                {tab.count}
+              </span>
             </button>
-          </div>
-        </div>
-      )}
+          );
+        })}
+      </div>
 
       {/* Bilah Kontrol: Pencarian, Filter Kategori, Pengurutan, dan Pilihan Tampilan (Kartu/Tabel) */}
       <div className="p-4 sm:p-5 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-xs space-y-4 transition-colors">
@@ -1106,7 +902,7 @@ export default function PengajuanPage() {
 
       {/* Modal Pratinjau Cepat Berkas & Identitas Pengajuan */}
       {previewSubmission && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-xs animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 modal-backdrop">
           <div
             className="fixed inset-0"
             onClick={() => setPreviewSubmission(null)}

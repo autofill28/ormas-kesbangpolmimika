@@ -37,7 +37,6 @@ export default function DashboardSidebar() {
     {
       label: 'Pengajuan',
       href: '/dashboard/pengajuan',
-      badge: '18',
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
@@ -66,7 +65,6 @@ export default function DashboardSidebar() {
     {
       label: 'Kalender SKT',
       href: '/dashboard/kalender',
-      badge: '2 Segera',
       icon: (
         <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path
@@ -126,7 +124,7 @@ export default function DashboardSidebar() {
 
   const sidebarContent = (
     <div
-      className={`flex flex-col h-full bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 select-none border-r border-slate-200/90 dark:border-slate-800 transition-all duration-300 ease-in-out shadow-xs ${
+      className={`flex flex-col h-full bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 select-none border-r border-slate-200/90 dark:border-slate-800 transition-[width] duration-200 ease-out ${
         isCollapsed ? 'w-20' : 'w-64'
       }`}
     >
@@ -144,11 +142,11 @@ export default function DashboardSidebar() {
           className="h-9 w-auto object-contain shrink-0"
         />
         {!isCollapsed && (
-          <div className="flex flex-col whitespace-nowrap animate-in fade-in duration-200">
-            <span className="text-xs font-black tracking-wider text-slate-900 dark:text-white uppercase">
+          <div className="flex flex-col whitespace-nowrap">
+            <span className="text-xs font-bold tracking-wider text-slate-900 dark:text-white uppercase">
               KESBANGPOL
             </span>
-            <span className="text-[10px] text-blue-700 dark:text-amber-400 font-extrabold tracking-widest uppercase">
+            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-semibold tracking-wider uppercase">
               SI-ORMAS ADMIN
             </span>
           </div>
@@ -156,10 +154,10 @@ export default function DashboardSidebar() {
       </div>
 
       {/* Navigation List */}
-      <div className="flex-1 px-3 py-5 overflow-y-auto space-y-2 scrollbar-thin">
+      <div className="flex-1 px-3 py-4 overflow-y-auto space-y-1 scrollbar-thin">
         {!isCollapsed && (
-          <div className="px-3 pb-2 text-[10px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-wider">
-            Navigasi Utama
+          <div className="px-3 pb-1.5 text-[10px] font-semibold text-slate-400 dark:text-slate-500 uppercase tracking-wider">
+            Menu Utama
           </div>
         )}
 
@@ -172,36 +170,25 @@ export default function DashboardSidebar() {
               onClick={() => setMobileOpen(false)}
               title={isCollapsed ? item.label : undefined}
               className={`flex items-center ${
-                isCollapsed ? 'justify-center py-2' : 'justify-between px-3.5 py-2.5'
-              } rounded-xl text-xs font-bold transition-all group ${
+                isCollapsed ? 'justify-center py-2' : 'justify-between px-3 py-2'
+              } rounded-lg text-xs font-medium transition-colors group ${
                 active
-                  ? 'bg-blue-600 text-white shadow-2xs'
-                  : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80'
+                  ? 'bg-slate-900 text-white dark:bg-blue-600 font-semibold'
+                  : 'text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/80'
               }`}
             >
               <div className={`flex items-center ${isCollapsed ? 'justify-center' : 'gap-3'}`}>
                 <span className={`flex items-center justify-center shrink-0 ${
-                  isCollapsed ? 'w-10 h-10 rounded-xl' : ''
+                  isCollapsed ? 'w-9 h-9 rounded-lg' : ''
                 } ${
                   active
                     ? 'text-white'
-                    : 'text-slate-600 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white'
+                    : 'text-slate-500 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white'
                 }`}>
                   {item.icon}
                 </span>
                 {!isCollapsed && <span>{item.label}</span>}
               </div>
-              {!isCollapsed && item.badge && (
-                <span
-                  className={`px-2 py-0.5 text-[10px] font-black rounded-full ${
-                    active
-                      ? 'bg-white/20 text-white'
-                      : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700'
-                  }`}
-                >
-                  {item.badge}
-                </span>
-              )}
             </Link>
           );
         })}

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import { useRouter } from 'next/navigation';
 import {
   SystemNotification,
@@ -35,6 +36,11 @@ export default function NotificationCenterModal({
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<'all' | 'unread' | NotificationCategory>('all');
   const [searchQuery, setSearchQuery] = useState('');
+  const [isMounted, setIsMounted] = useState(false);
+
+  useEffect(() => {
+    setIsMounted(true);
+  }, []);
 
   const loadData = async () => {
     setLoading(true);
@@ -62,12 +68,16 @@ export default function NotificationCenterModal({
       }
     };
 
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+
     window.addEventListener('keydown', handleKeyDown);
     return () => {
+      document.body.style.overflow = previousOverflow;
       unsubscribe();
       window.removeEventListener('keydown', handleKeyDown);
     };
-  }, [isOpen, role, namaOrmas]);
+  }, [isOpen, role, namaOrmas, onClose]);
 
   // Hitung jumlah belum dibaca
   const unreadCount = useMemo(() => {
@@ -157,19 +167,19 @@ export default function NotificationCenterModal({
     }
   };
 
-  if (!isOpen) return null;
+  if (!isOpen || !isMounted) return null;
 
-  return (
+  return createPortal(
     <div
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
-      className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/40 backdrop-blur-xs animate-in fade-in duration-150 overflow-y-auto modal-backdrop"
+      className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4 bg-slate-950/55 overflow-y-auto modal-backdrop"
       role="dialog"
       aria-modal="true"
       aria-label={title}
     >
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xl max-h-[calc(100dvh-1rem)] sm:max-h-[85vh] flex flex-col shadow-xl overflow-hidden my-auto animate-in zoom-in-95 duration-150 text-slate-900 dark:text-slate-100 modal-card">
+      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl w-full max-w-xl max-h-[calc(100dvh-1.5rem)] sm:max-h-[85vh] flex flex-col shadow-2xl overflow-hidden my-auto animate-in zoom-in-95 duration-150 text-slate-900 dark:text-slate-100 modal-card">
         {/* Header Modal */}
         <div className="px-4 sm:px-5 py-3 sm:py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between shrink-0">
           <div>
@@ -402,7 +412,7 @@ export default function NotificationCenterModal({
         </div>
 
         {/* Footer */}
-        <div className="px-5 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
+        <div className="px-5 py-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500 shrink-0 bg-white dark:bg-slate-900">
           <span>Menampilkan {filteredNotifications.length} notifikasi</span>
           <button
             type="button"
@@ -413,6 +423,7 @@ export default function NotificationCenterModal({
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

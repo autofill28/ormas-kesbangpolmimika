@@ -1,14 +1,12 @@
  'use client';
 
 import React, { useState, useEffect } from 'react';
-import JenisOrmasLoading from '@/app/dashboard/database/jenis-ormas/loading';
 import { INITIAL_JENIS_ORMAS } from '@/data/dashboard-data';
 import { JenisOrmasItem } from '@/types/dashboard';
 
 const STORAGE_KEY = 'siormas_jenis_organisasi_v2';
 
 export default function DatabaseJenisOrmasPage() {
-  const [isLoading, setIsLoading] = useState(true);
   const [categories, setCategories] = useState<JenisOrmasItem[]>(INITIAL_JENIS_ORMAS);
   const [searchTerm, setSearchTerm] = useState('');
   const [pageSize, setPageSize] = useState<number>(10);
@@ -47,8 +45,6 @@ export default function DatabaseJenisOrmasPage() {
     } catch {
       // fallback
     }
-    const timer = setTimeout(() => setIsLoading(false), 300);
-    return () => clearTimeout(timer);
   }, []);
 
   const saveToStorage = (data: JenisOrmasItem[]) => {
@@ -57,10 +53,6 @@ export default function DatabaseJenisOrmasPage() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
     }
   };
-
-  if (isLoading) {
-    return <JenisOrmasLoading />;
-  }
 
   // Filter
   const filtered = categories.filter((c) =>

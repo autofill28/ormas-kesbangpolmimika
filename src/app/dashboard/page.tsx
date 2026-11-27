@@ -2,36 +2,73 @@
 
 import React, { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
-import StatCard from '@/components/dashboard/StatCard';
 import TableBadge from '@/components/dashboard/TableBadge';
-import DashboardLoading from '@/app/dashboard/loading';
 import { INITIAL_METRICS } from '@/data/dashboard-data';
-import { OrmasSubmission } from '@/types/dashboard';
+import { DashboardMetric, OrmasSubmission } from '@/types/dashboard';
 import { getSubmissions, syncSubmissionsFromApi, subscribeToSubmissions } from '@/services/submissionStorage';
 
 export default function DashboardBerandaPage() {
-  const [isLoading, setIsLoading] = useState(true);
-  const [submissions, setSubmissions] = useState<OrmasSubmission[]>([]);
+  const [submissions, setSubmissions] = useState<OrmasSubmission[]>(() => getSubmissions());
+  const [totalOrmasCount, setTotalOrmasCount] = useState<number>(0);
   const [selectedStatus, setSelectedStatus] = useState<string>('all');
   const [searchTerm, setSearchTerm] = useState<string>('');
 
   useEffect(() => {
-    setSubmissions(getSubmissions());
-
     syncSubmissionsFromApi().then((fresh) => {
       if (fresh && fresh.length > 0) setSubmissions(fresh);
     });
+
+    fetch('/api/ormas', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((json) => {
+        if (json.success && Array.isArray(json.data)) {
+          setTotalOrmasCount(json.data.length);
+        }
+      })
+      .catch(() => {});
 
     const unsubscribe = subscribeToSubmissions((updatedList) => {
       setSubmissions(updatedList);
     });
 
-    const timer = setTimeout(() => setIsLoading(false), 250);
     return () => {
-      clearTimeout(timer);
       unsubscribe();
     };
   }, []);
+
+  const dynamicMetrics: DashboardMetric[] = useMemo(() => {
+    const masukCount = submissions.filter((s) => {
+      const st = String(s.status || '').toLowerCase();
+      return st === 'menunggu' || st === 'proses' || st === 'diajukan';
+    }).length;
+    const disetujuiCount = submissions.filter((s) => {
+      const st = String(s.status || '').toLowerCase();
+      return st === 'disetujui' || st === 'resmi';
+    }).length;
+    const ditolakRevisiCount = submissions.filter((s) => {
+      const st = String(s.status || '').toLowerCase();
+      return st === 'ditolak' || st === 'revisi' || st === 'ditangguhkan';
+    }).length;
+
+    return [
+      {
+        ...INITIAL_METRICS[0],
+        value: String(totalOrmasCount),
+      },
+      {
+        ...INITIAL_METRICS[1],
+        value: String(masukCount),
+      },
+      {
+        ...INITIAL_METRICS[2],
+        value: String(disetujuiCount),
+      },
+      {
+        ...INITIAL_METRICS[3],
+        value: String(ditolakRevisiCount),
+      },
+    ];
+  }, [submissions, totalOrmasCount]);
 
   const filteredSubmissions = useMemo(() => {
     return submissions.filter((item) => {
@@ -57,51 +94,52 @@ export default function DashboardBerandaPage() {
     });
   }, [submissions, selectedStatus, searchTerm]);
 
-  if (isLoading) {
-    return <DashboardLoading />;
-  }
-
   return (
-    <div className="space-y-6">
-      {/* Top Welcome & Actions Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 p-5 sm:p-6 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800">
+    <div className="space-y-5">
+      {/* Top Page Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 mb-2">
-            <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400"></span>
-            Badan Kesbangpol Kabupaten Mimika
-          </div>
           <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
-            Selamat Datang, Admin Kesbangpol
+            Beranda Administrator
           </h1>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl leading-relaxed">
-            Kelola verifikasi pengajuan pendaftaran, direktori Ormas terdaftar, dan data master keorganisasian Kabupaten Mimika.
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Ringkasan pengajuan SKT dan direktori Ormas Badan Kesbangpol Kabupaten Mimika.
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Link
             href="/dashboard/pengajuan"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white transition-colors"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            Verifikasi Pengajuan ({submissions.filter((s) => s.status === 'menunggu' || s.status === 'proses').length})
+            <span>Verifikasi Pengajuan ({submissions.filter((s) => s.status === 'menunggu' || s.status === 'proses').length})</span>
           </Link>
           <Link
             href="/dashboard/organisasi"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 dark:bg-slate-900 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors"
           >
             Direktori Ormas
           </Link>
         </div>
       </div>
 
-      {/* Metrics Cards Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {INITIAL_METRICS.map((metric, idx) => (
-          <StatCard key={idx} metric={metric} />
-        ))}
+      {/* Unified Metrics Strip */}
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800">
+          {dynamicMetrics.map((metric, idx) => (
+            <div key={idx} className="p-4 sm:p-5">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                {metric.title}
+              </p>
+              <p className="mt-2 text-2xl font-bold text-slate-900 dark:text-white tracking-tight tabular-nums">
+                {metric.value}
+              </p>
+              <p className="mt-1 text-[11px] text-slate-400 dark:text-slate-500">
+                {metric.description}
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Table Section: Recent Submissions */}

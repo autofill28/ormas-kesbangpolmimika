@@ -503,58 +503,50 @@ export default function OrmasBerandaPage() {
       )}
 
       {/* ========================================================================= */}
-      {/* 1. HERO BANNER: STATUS UTAMA ORGANISASI (Bersih, Rapi & Sangat Ramah) */}
+      {/* 1. HEADER STATUS UTAMA ORGANISASI */}
       {/* ========================================================================= */}
       {hasSubmission ? (
-        /* KONDISI A: ORMAS SUDAH TERDAFTAR */
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 transition-colors shadow-xs">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-            {/* Bagian Kiri: Identitas Organisasi & Nomor Tiket */}
-            <div className="space-y-2.5 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
-                  <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
-                  Portal Ormas Kesbangpol Mimika
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300">
-                  {submission.jenisOrmas}
-                </span>
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 p-5 transition-colors">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div className="space-y-2 flex-1 min-w-0">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                <span className="font-medium text-slate-700 dark:text-slate-300">{submission.jenisOrmas}</span>
                 {currentUser?.email && (
-                  <span className="text-[11px] text-slate-400">
-                    Akun: {currentUser.email}
-                  </span>
+                  <>
+                    <span>•</span>
+                    <span>{currentUser.email}</span>
+                  </>
                 )}
               </div>
 
-              <div>
+              <div className="flex flex-wrap items-baseline gap-2">
                 <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
                   {submission.namaOrmas || 'Organisasi Anda'}
                 </h1>
                 {submission.singkatan && (
-                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    Singkatan: <span className="font-medium text-slate-700 dark:text-slate-200">({submission.singkatan})</span>
-                  </p>
+                  <span className="text-xs font-medium text-slate-500 dark:text-slate-400">
+                    ({submission.singkatan})
+                  </span>
                 )}
               </div>
 
-              {/* Status Badge & Nomor Tiket */}
-              <div className="flex flex-wrap items-center gap-2.5 pt-0.5">
-                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-medium ${statusConfig.bg}`}>
+              <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                <div className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md border text-xs font-medium ${statusConfig.bg}`}>
                   <span className={`w-1.5 h-1.5 rounded-full ${statusConfig.dot}`} />
                   <span>{statusConfig.text}</span>
                 </div>
 
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs">
-                  <span className="text-slate-400 text-[11px]">No. Tiket:</span>
+                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700 text-xs">
+                  <span className="text-slate-500 text-[11px]">Tiket:</span>
                   <span className="font-mono font-medium text-slate-900 dark:text-white">{submission.nomorTiket}</span>
                   <button
                     type="button"
                     onClick={() => handleCopyTicket(submission.nomorTiket)}
-                    className="ml-1 p-0.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 rounded transition-colors"
-                    title="Salin nomor tiket ini"
+                    className="ml-1 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors"
+                    title="Salin nomor tiket"
                   >
                     {copiedTicket ? (
-                      <span className="text-[10px] text-emerald-600 font-medium">Tersalin!</span>
+                      <span className="text-[10px] text-emerald-600 font-semibold">Tersalin</span>
                     ) : (
                       <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
@@ -565,230 +557,134 @@ export default function OrmasBerandaPage() {
               </div>
             </div>
 
-            {/* Bagian Kanan: Aksi Cepat & Cetak Bukti */}
-            <div className="flex flex-wrap sm:flex-nowrap lg:flex-col items-stretch gap-2 shrink-0 min-w-[200px]">
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 shrink-0">
+              <Link
+                href="/dashboard-ormas/organisasi"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white transition-colors"
+              >
+                <span>Kelola Berkas ({submission.totalDokumen}/8)</span>
+              </Link>
               <button
                 type="button"
                 onClick={() => setIsReceiptModalOpen(true)}
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                </svg>
                 <span>Cetak Tanda Terima</span>
               </button>
-
-              <Link
-                href="/dashboard-ormas/organisasi"
-                className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200/80 dark:border-slate-700 transition-colors"
-              >
-                <svg className="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-                <span>Kelola Berkas ({submission.totalDokumen}/8)</span>
-              </Link>
             </div>
           </div>
         </div>
       ) : (
-        /* KONDISI B: BELUM MEMILIKI PENGAJUAN (Sambutan Ramah untuk Ormas Baru) */
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 p-6 sm:p-7 transition-colors shadow-xs">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
-            <div className="max-w-2xl space-y-3">
-              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full text-[11px] font-medium text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 border border-slate-200/80 dark:border-slate-700">
-                <span className="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400" />
-                Selamat Datang di SI-ORMAS Kabupaten Mimika
-              </div>
-
-              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight leading-snug">
-                Daftarkan Organisasi Kemasyarakatan Anda Secara Mandiri &amp; Online
-              </h1>
-
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed max-w-2xl">
-                Layanan permohonan Surat Keterangan Terdaftar (SKT) resmi dari Badan Kesatuan Bangsa dan Politik Kabupaten Mimika. Proses mudah, transparan, dan dapat dipantau langsung dari gawai Anda.
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 p-5 transition-colors">
+          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div className="flex-1 min-w-0 space-y-1.5">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Portal Pemohon SI-ORMAS Kabupaten Mimika
               </p>
-
-              <div className="pt-2 flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={() => setIsModalOpen(true)}
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-semibold bg-blue-600 hover:bg-blue-700 text-white transition-colors cursor-pointer shadow-xs"
-                >
-                  <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                  </svg>
-                  <span>Daftarkan Ormas Baru Sekarang</span>
-                </button>
-
-                <Link
-                  href="/dashboard-ormas/panduan"
-                  className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200/80 dark:border-slate-700 transition-colors"
-                >
-                  <svg className="w-4 h-4 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                  <span>Lihat Panduan &amp; Syarat SKT</span>
-                </Link>
-              </div>
+              <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+                Daftarkan Organisasi Kemasyarakatan Anda
+              </h1>
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+                Ajukan permohonan Surat Keterangan Terdaftar (SKT) ke Badan Kesbangpol Kabupaten Mimika tanpa biaya retribusi.
+              </p>
             </div>
 
-            {/* Sidecard: Ketentuan Layanan SKT yang Bersih & Netral */}
-            <div className="lg:w-72 p-4 rounded-lg bg-slate-50 dark:bg-slate-950/50 border border-slate-200/60 dark:border-slate-800/80 space-y-2 shrink-0">
-              <p className="font-semibold text-slate-900 dark:text-slate-200 text-xs">
-                Ketentuan Layanan SKT
-              </p>
-              <div className="space-y-1.5 text-slate-600 dark:text-slate-400 text-[11px]">
-                <div className="flex items-start gap-2">
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
-                  <span>Bebas biaya retribusi (Gratis)</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
-                  <span>Verifikasi berkas transparan</span>
-                </div>
-                <div className="flex items-start gap-2">
-                  <span className="text-emerald-600 dark:text-emerald-400 font-bold">✓</span>
-                  <span>Penerbitan SKT resmi Kesbangpol</span>
-                </div>
-              </div>
+            <div className="flex flex-wrap sm:flex-nowrap items-center gap-2.5 shrink-0">
+              <button
+                type="button"
+                onClick={() => setIsModalOpen(true)}
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white transition-colors cursor-pointer"
+              >
+                <span>+ Daftarkan Ormas Baru</span>
+              </button>
+              <Link
+                href="/dashboard-ormas/panduan"
+                className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors"
+              >
+                <span>Panduan &amp; Syarat SKT</span>
+              </Link>
             </div>
           </div>
         </div>
       )}
 
       {/* ========================================================================= */}
-      {/* 2. RINGKASAN 4 KARTU METRIK UTAMA (Informasi Padat & Tidak Membingungkan) */}
+      {/* 2. RINGKASAN METRIK TERPADU (Tanpa Kotak Ikon Berlebih) */}
       {/* ========================================================================= */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Kartu 1: Tahap Saat Ini */}
-        <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between space-y-3 transition-colors shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Tahap Permohonan</span>
-            <span className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 flex items-center justify-center font-medium">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </span>
-          </div>
-          <div>
-            <div className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white leading-tight">
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800">
+          <div className="p-4 sm:p-5">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Tahap Permohonan</p>
+            <p className="mt-1.5 text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
               {submission.status}
-            </div>
-            <p className="text-xs text-blue-600 dark:text-sky-400 font-medium mt-1">
-              {!hasSubmission
-                ? 'Belum ada pengajuan aktif'
-                : `Tahap ${submission.stepNumber || 1} dari 4 Alur Pelayanan`}
+            </p>
+            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+              {!hasSubmission ? 'Belum ada pengajuan' : `Tahap ${submission.stepNumber || 1} dari 4`}
             </p>
           </div>
-          <div className="text-[11px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-            {hasSubmission ? 'Dipantau berkala oleh Kesbangpol' : 'Daftar untuk memulai verifikasi'}
-          </div>
-        </div>
 
-        {/* Kartu 2: Kelengkapan Dokumen Legalitas */}
-        <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between space-y-3 transition-colors shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Dokumen Persyaratan</span>
-            <span className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-300 flex items-center justify-center font-medium">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-              </svg>
-            </span>
-          </div>
-          <div>
-            <div className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white leading-tight">
+          <div className="p-4 sm:p-5">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Dokumen Persyaratan</p>
+            <p className="mt-1.5 text-base sm:text-lg font-bold text-slate-900 dark:text-white tabular-nums">
               {submission.totalDokumen} / 8 Berkas
-            </div>
-            <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium mt-1">
-              {submission.totalDokumen >= 8 ? '✓ 100% Persyaratan Terpenuhi' : `${Math.round((submission.totalDokumen / 8) * 100)}% Kelengkapan Berkas`}
+            </p>
+            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+              {submission.totalDokumen >= 8 ? 'Persyaratan lengkap' : `${Math.max(0, 8 - submission.totalDokumen)} berkas belum diunggah`}
             </p>
           </div>
-          <div className="text-[11px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800 truncate">
-            {submission.totalDokumen >= 8 ? 'Akta, NPWP, Domisili & AD/ART siap' : `${Math.max(0, 8 - submission.totalDokumen)} dokumen belum diunggah`}
-          </div>
-        </div>
 
-        {/* Kartu 3: Pengurus & Anggota */}
-        <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between space-y-3 transition-colors shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Pengurus &amp; Anggota</span>
-            <span className="w-8 h-8 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300 flex items-center justify-center font-medium">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-            </span>
-          </div>
-          <div>
-            <div className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white leading-tight">
-              {totalAnggota > 0 ? `${totalAnggota} Orang` : 'Pengurus Inti'}
-            </div>
-            <p className="text-xs text-purple-600 dark:text-purple-400 font-medium mt-1">
-              Ketua, Sekretaris, Bendahara
+          <div className="p-4 sm:p-5">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Pengurus &amp; Anggota</p>
+            <p className="mt-1.5 text-base sm:text-lg font-bold text-slate-900 dark:text-white tabular-nums">
+              {totalAnggota > 0 ? `${totalAnggota} Orang` : 'Belum Diisi'}
             </p>
-          </div>
-          <div className="text-[11px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-            <Link href="/dashboard-ormas/organisasi?tab=pengurus" className="hover:text-purple-600 transition-colors">
-              Kelola susunan pengurus &rarr;
+            <Link
+              href="/dashboard-ormas/organisasi?tab=pengurus"
+              className="mt-1 inline-block text-[11px] font-medium text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              Kelola susunan &rarr;
             </Link>
           </div>
-        </div>
 
-        {/* Kartu 4: Estimasi Selesai */}
-        <div className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 flex flex-col justify-between space-y-3 transition-colors shadow-xs">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Estimasi Terbit SKT</span>
-            <span className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-300 flex items-center justify-center font-medium">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </span>
-          </div>
-          <div>
-            <div className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-white leading-tight truncate">
+          <div className="p-4 sm:p-5">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Estimasi Terbit SKT</p>
+            <p className="mt-1.5 text-base sm:text-lg font-bold text-slate-900 dark:text-white truncate">
               {submission.estimasiTerbit}
-            </div>
-            <p className="text-xs text-amber-600 dark:text-amber-400 font-medium mt-1">
+            </p>
+            <p className="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
               {submission.estimasiHariLagi}
             </p>
-          </div>
-          <div className="text-[11px] text-slate-400 pt-2 border-t border-slate-100 dark:border-slate-800">
-            SOP Pelayanan Kesbangpol Mimika
           </div>
         </div>
       </div>
 
       {/* ========================================================================= */}
-      {/* 3. ALUR TAHAPAN VERIFIKASI (Visual Stepper yang Bersih & Mudah Dipahami) */}
+      {/* 3. ALUR TAHAPAN VERIFIKASI */}
       {/* ========================================================================= */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-5 transition-colors">
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-100 dark:border-slate-800 pb-4">
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 p-5 space-y-4 transition-colors">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-3.5">
           <div>
-            <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white tracking-tight">
-              Alur &amp; Progres Penerbitan SKT Ormas
+            <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
+              Progres Penerbitan SKT Ormas
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Pantau perjalanan berkas Anda mulai dari pengisian, verifikasi, hingga penerbitan Surat Keterangan Terdaftar resmi
+              Status pemrosesan berkas oleh Badan Kesbangpol Kabupaten Mimika.
             </p>
           </div>
 
           {hasSubmission && (
-            <div className="flex items-center gap-2">
-              <button
-                type="button"
-                onClick={handlePrintSubmissionPdf}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors border border-slate-200/80 dark:border-slate-700"
-              >
-                <svg className="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-                </svg>
-                <span>Unduh PDF</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={handlePrintSubmissionPdf}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors border border-slate-200/80 dark:border-slate-700 self-start sm:self-auto"
+            >
+              <span>Unduh PDF</span>
+            </button>
           )}
         </div>
 
         {/* 4 Kolom Stepper Alur */}
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-3">
           {INITIAL_TIMELINE_STEPS.map((step) => {
             const stepNum = step.stepNumber;
             let isDone = false;
@@ -830,7 +726,6 @@ export default function OrmasBerandaPage() {
                   dateText = 'Jadwal Peninjauan';
                 }
               } else {
-                // Default Step 2: Verifikasi Administrasi
                 if (stepNum === 1) {
                   isDone = true;
                   statusText = 'Selesai';
@@ -846,33 +741,33 @@ export default function OrmasBerandaPage() {
             return (
               <div
                 key={step.stepNumber}
-                className={`p-4 rounded-xl border transition-all ${
+                className={`p-3.5 rounded-lg border transition-colors ${
                   isDone
                     ? 'bg-emerald-50/40 dark:bg-emerald-950/20 border-emerald-200/80 dark:border-emerald-800/60'
                     : isAlert
                     ? 'bg-rose-50/50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-800'
                     : isCurrent
-                    ? 'bg-blue-50/60 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800'
-                    : 'bg-slate-50/60 dark:bg-slate-800/20 border-slate-200/60 dark:border-slate-800/60 opacity-70'
+                    ? 'bg-blue-50/50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-800'
+                    : 'bg-slate-50/50 dark:bg-slate-800/20 border-slate-200/60 dark:border-slate-800/60 opacity-75'
                 }`}
               >
-                <div className="flex items-center justify-between mb-2.5">
-                  <div
-                    className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-semibold ${
+                <div className="flex items-center justify-between mb-2">
+                  <span
+                    className={`w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-bold ${
                       isDone
                         ? 'bg-emerald-600 text-white'
                         : isAlert
                         ? 'bg-rose-600 text-white'
                         : isCurrent
-                        ? 'bg-blue-600 text-white'
+                        ? 'bg-slate-900 dark:bg-blue-600 text-white'
                         : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
                     }`}
                   >
                     {isDone ? '✓' : isAlert ? '!' : step.stepNumber}
-                  </div>
+                  </span>
 
                   <span
-                    className={`text-[10px] font-medium px-2 py-0.5 rounded-full ${
+                    className={`text-[10px] font-semibold px-2 py-0.5 rounded ${
                       isDone
                         ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300'
                         : isAlert
@@ -886,186 +781,69 @@ export default function OrmasBerandaPage() {
                   </span>
                 </div>
 
-                <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white leading-snug">
+                <h3 className="text-xs font-semibold text-slate-900 dark:text-white leading-snug">
                   {step.title}
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
+                <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
                   {step.description}
                 </p>
 
                 {dateText && (
-                  <div className="mt-2.5 pt-2 border-t border-slate-200/50 dark:border-slate-700/50 text-[11px] font-medium text-slate-500 flex items-center gap-1.5">
-                    <span>📅</span>
-                    <span>{dateText}</span>
-                  </div>
+                  <p className="mt-2 pt-2 border-t border-slate-200/50 dark:border-slate-700/50 text-[10px] font-medium text-slate-500">
+                    {dateText}
+                  </p>
                 )}
               </div>
             );
           })}
         </div>
 
-        {/* Kotak Catatan Verifikator & Bantuan Langsung */}
-        <div className="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 flex items-center justify-center shrink-0 text-sm">
-              💬
-            </div>
-            <div className="space-y-0.5">
-              <h4 className="text-xs font-semibold text-slate-900 dark:text-white">
-                Catatan Petugas Verifikator:
-              </h4>
-              <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed italic">
-                {submission.catatan && submission.catatan.trim()
-                  ? `"${submission.catatan}"`
-                  : submission.status === 'Disetujui'
-                  ? '"Selamat! Berkas dan legalitas organisasi Anda telah dinyatakan lengkap dan sah. SKT resmi telah diterbitkan."'
-                  : hasSubmission
-                  ? '"Berkas pendaftaran Anda telah diterima secara online. Tim verifikator sedang memeriksa keabsahan 8 dokumen persyaratan."'
-                  : '"Silakan isi formulir pendaftaran ormas dan lengkapi 8 berkas persyaratan untuk diproses oleh verifikator."'}
-              </p>
-              <p className="text-[11px] text-slate-400">
-                Verifikator: <span className="font-medium text-slate-600 dark:text-slate-300">{submission.petugasVerifikator || 'Yance Murib, S.STP (Subbid Ormas)'}</span>
-              </p>
-            </div>
+        {/* Catatan Verifikator */}
+        <div className="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-200/80 dark:border-slate-700 flex flex-col md:flex-row items-start md:items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <p className="text-xs font-semibold text-slate-900 dark:text-white">
+              Catatan Verifikator <span className="font-normal text-slate-500">({submission.petugasVerifikator || 'Yance Murib, S.STP'})</span>
+            </p>
+            <p className="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+              {submission.catatan && submission.catatan.trim()
+                ? submission.catatan
+                : submission.status === 'Disetujui'
+                ? 'Berkas dan legalitas organisasi Anda telah dinyatakan lengkap dan sah. SKT resmi telah diterbitkan.'
+                : hasSubmission
+                ? 'Berkas pendaftaran telah diterima secara online dan sedang diperiksa oleh tim verifikator.'
+                : 'Silakan isi formulir pendaftaran ormas dan lengkapi 8 berkas persyaratan untuk diproses.'}
+            </p>
           </div>
 
           <a
             href="https://wa.me/6281240998877"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shrink-0"
+            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white transition-colors shrink-0"
           >
-            <span>Hubungi Petugas (WhatsApp)</span>
-            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.75} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
-            </svg>
+            <span>Hubungi Petugas (WA)</span>
           </a>
         </div>
       </div>
 
       {/* ========================================================================= */}
-      {/* 4. PUSAT LAYANAN CEPAT (4 Menu Utama Beranda yang Sangat Rapi & Jelas) */}
+      {/* 4. CHECKLIST RINGKAS 8 PERSYARATAN WAJIB SKT */}
       {/* ========================================================================= */}
-      <div className="space-y-3">
-        <div>
-          <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white tracking-tight">
-            Menu Utama Pelayanan Ormas
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
-            Akses cepat kelola berkas, susunan pengurus, kalender masa aktif, atau panduan
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {/* Card 1: Kelola Dokumen Legalitas */}
-          <Link
-            href="/dashboard-ormas/organisasi"
-            className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-colors flex flex-col justify-between space-y-3 group shadow-xs"
-          >
-            <div className="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-300 flex items-center justify-center text-lg">
-              📂
-            </div>
-            <div>
-              <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white group-hover:text-blue-600 dark:group-hover:text-blue-400 transition-colors">
-                Kelola Dokumen Persyaratan
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                Unggah dan periksa 8 berkas legalitas seperti Akta Notaris, NPWP, AD/ART, dan Domisili.
-              </p>
-            </div>
-            <div className="text-xs font-medium text-blue-600 dark:text-blue-400 flex items-center gap-1">
-              <span>Buka Dokumen</span>
-              <span className="transition-transform group-hover:translate-x-0.5">&rarr;</span>
-            </div>
-          </Link>
-
-          {/* Card 2: Susunan Pengurus & Anggota */}
-          <Link
-            href="/dashboard-ormas/organisasi?tab=pengurus"
-            className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-colors flex flex-col justify-between space-y-3 group shadow-xs"
-          >
-            <div className="w-9 h-9 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-300 flex items-center justify-center text-lg">
-              👥
-            </div>
-            <div>
-              <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
-                Pengurus &amp; Anggota
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                Kelola Ketua Umum, Sekretaris, Bendahara, serta rincian daftar anggota aktif.
-              </p>
-            </div>
-            <div className="text-xs font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
-              <span>Buka Pengurus</span>
-              <span className="transition-transform group-hover:translate-x-0.5">&rarr;</span>
-            </div>
-          </Link>
-
-          {/* Card 3: Kalender & Masa Aktif SKT */}
-          <Link
-            href="/dashboard-ormas/kalender"
-            className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-colors flex flex-col justify-between space-y-3 group shadow-xs"
-          >
-            <div className="w-9 h-9 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-300 flex items-center justify-center text-lg">
-              📅
-            </div>
-            <div>
-              <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white group-hover:text-amber-600 dark:group-hover:text-amber-400 transition-colors">
-                Kalender SKT &amp; Masa Berlaku
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                Pantau tanggal jatuh tempo masa berlaku SKT dan agenda verifikasi lapangan Kesbangpol.
-              </p>
-            </div>
-            <div className="text-xs font-medium text-amber-600 dark:text-amber-400 flex items-center gap-1">
-              <span>Buka Kalender</span>
-              <span className="transition-transform group-hover:translate-x-0.5">&rarr;</span>
-            </div>
-          </Link>
-
-          {/* Card 4: Panduan Pendaftaran & SOP */}
-          <Link
-            href="/dashboard-ormas/panduan"
-            className="p-4 sm:p-5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 transition-colors flex flex-col justify-between space-y-3 group shadow-xs"
-          >
-            <div className="w-9 h-9 rounded-lg bg-purple-50 dark:bg-purple-950/60 text-purple-600 dark:text-purple-300 flex items-center justify-center text-lg">
-              📖
-            </div>
-            <div>
-              <h3 className="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white group-hover:text-purple-600 dark:group-hover:text-purple-400 transition-colors">
-                Panduan &amp; Standar Layanan
-              </h3>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">
-                Panduan lengkap tata cara pendaftaran, syarat berkas, dan ketentuan hukum Ormas.
-              </p>
-            </div>
-            <div className="text-xs font-medium text-purple-600 dark:text-purple-400 flex items-center gap-1">
-              <span>Baca Panduan</span>
-              <span className="transition-transform group-hover:translate-x-0.5">&rarr;</span>
-            </div>
-          </Link>
-        </div>
-      </div>
-
-      {/* ========================================================================= */}
-      {/* 5. CHECKLIST RINGKAS 8 PERSYARATAN WAJIB SKT */}
-      {/* ========================================================================= */}
-      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 p-5 sm:p-6 shadow-xs space-y-4 transition-colors">
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 p-5 space-y-4 transition-colors">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h2 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-white tracking-tight">
-              Daftar Checklist 8 Berkas Wajib SKT
+            <h2 className="text-sm sm:text-base font-semibold text-slate-900 dark:text-white">
+              Checklist 8 Berkas Wajib SKT
             </h2>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-              Pastikan seluruh berkas berikut telah diunggah dalam format PDF atau gambar beresolusi jelas
+              Unggah berkas dalam format PDF atau gambar yang terbaca jelas.
             </p>
           </div>
           <Link
             href="/dashboard-ormas/organisasi"
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-white bg-blue-600 hover:bg-blue-700 rounded-lg transition-colors shrink-0 self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-lg transition-colors shrink-0 self-start sm:self-auto"
           >
-            <span>Unggah Berkas</span>
-            <span>&rarr;</span>
+            <span>Unggah Berkas &rarr;</span>
           </Link>
         </div>
 
@@ -1117,7 +895,7 @@ export default function OrmasBerandaPage() {
       {/* 6. MODAL TANDA TERIMA PENDAFTARAN RESMI */}
       {/* ========================================================================= */}
       {isReceiptModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-900/80 backdrop-blur-xs animate-in fade-in overflow-y-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/60 overflow-y-auto modal-backdrop">
           <div className="bg-white dark:bg-slate-900 w-full max-w-2xl rounded-xl shadow-2xl border border-slate-200 dark:border-slate-800 overflow-hidden text-slate-900 dark:text-slate-100 flex flex-col my-auto max-h-[92vh]">
             {/* Modal Header */}
             <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-slate-50 dark:bg-slate-950/50 shrink-0">

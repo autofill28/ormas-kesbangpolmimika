@@ -5,7 +5,7 @@ import Link from 'next/link';
 import TableBadge from '@/components/dashboard/TableBadge';
 import DetailPengajuanLoading from '@/app/dashboard/pengajuan/[id]/loading';
 import { StatusPengajuan } from '@/types/dashboard';
-import { getSubmissionById, updateSubmissionStatus } from '@/services/submissionStorage';
+import { getSubmissionById, syncSubmissionsFromApi, updateSubmissionStatus } from '@/services/submissionStorage';
 import { compressDocument } from '@/utils/fileCompression';
 import { exportToCsv, printReportPdf } from '@/utils/exportUtils';
 import { createNotification } from '@/services/notificationService';
@@ -129,8 +129,10 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
   const [uploadingDocId, setUploadingDocId] = useState<string | null>(null);
 
   useEffect(() => {
-    const sub = getSubmissionById(id);
-    if (sub) {
+    let isMounted = true;
+
+    const applySubmission = (sub: NonNullable<ReturnType<typeof getSubmissionById>>) => {
+      if (!isMounted) return;
       setPendaftarEmail(sub.email || sub.pendaftarEmail || '');
       setPendaftarNama(sub.pendaftar || sub.ketuaUmum || '');
       setMetadata({
@@ -164,7 +166,7 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
         fetch(`/api/aktivitas?namaOrmas=${encodeURIComponent(sub.namaOrmas)}`)
           .then((res) => res.json())
           .then((json) => {
-            if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+            if (isMounted && json.success && Array.isArray(json.data) && json.data.length > 0) {
               setLogs(json.data);
             }
           })
@@ -177,6 +179,7 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
         fetch(`/api/dokumen?namaOrmas=${ormasQuery}`)
           .then((res) => res.json())
           .then((json) => {
+            if (!isMounted) return;
             if (json.success && Array.isArray(json.data) && json.data.length > 0) {
               const docMap: Record<string, UploadedDocDetail> = {};
               const upDocs: Record<string, boolean> = {};
@@ -243,7 +246,6 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
               setUploadedDocs((prev) => ({ ...prev, ...upDocs }));
               setUploadedSurat((prev) => ({ ...prev, ...upSurat }));
             } else if (sub.id === 'SUBM-001' || sub.namaOrmas.includes('IWAPI')) {
-              // Default data dokumen contoh untuk verifikasi IWAPI
               setUploadedDocs({
                 logo: true,
                 foto: true,
@@ -365,7 +367,7 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
         fetch(`/api/pengurus?namaOrmas=${encodeURIComponent(sub.namaOrmas)}`)
           .then((res) => res.json())
           .then((json) => {
-            if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+            if (isMounted && json.success && Array.isArray(json.data) && json.data.length > 0) {
               const mapped: MemberItem[] = json.data.map((item: any, idx: number) => ({
                 id: item.id || idx + 1,
                 nama: item.nama,
@@ -391,10 +393,26 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
           })
           .catch((err) => console.error('Error loading members in admin:', err));
       }
+    };
+
+    const cachedSub = getSubmissionById(id);
+    if (cachedSub) {
+      applySubmission(cachedSub);
+      setIsLoading(false);
+    } else {
+      syncSubmissionsFromApi()
+        .then((list) => {
+          const found = list.find((s) => s.id === id || s.nomorRegistrasi === id);
+          if (found) applySubmission(found);
+        })
+        .finally(() => {
+          if (isMounted) setIsLoading(false);
+        });
     }
 
-    const timer = setTimeout(() => setIsLoading(false), 250);
-    return () => clearTimeout(timer);
+    return () => {
+      isMounted = false;
+    };
   }, [id]);
 
   const handleSaveApproval = (e: React.FormEvent) => {
@@ -619,8 +637,25 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
   const completeness = calculateCompleteness();
   const currentCompleteness = completeness.percentage;
 
-  const handleSaveMetadata = (e: React.FormEvent) => {
+  const handleSaveMetadata = async (e: React.FormEvent) => {
     e.preventDefault();
+    try {
+      await fetch('/api/ormas', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userEmail: pendaftarEmail || undefined,
+          namaOrmas: metadata.namaOrmas,
+          namaSingkat: metadata.namaSingkat,
+          jenisOrganisasi: metadata.jenisOrganisasi,
+          alamat: metadata.alamat,
+          kodePos: metadata.kodePos,
+          telepon: metadata.telepon,
+        }),
+      });
+    } catch (err) {
+      console.warn('Gagal sinkron metadata ke API:', err);
+    }
     showToast('Metadata organisasi berhasil diperbarui!');
   };
 

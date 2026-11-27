@@ -586,8 +586,25 @@ export default function OrmasOrganisasiPage() {
   const completeness = calculateCompleteness();
   const currentCompleteness = completeness.percentage;
 
-  const handleSaveMetadata = (e: React.FormEvent) => {
+  const handleSaveMetadata = async (e: React.FormEvent) => {
     e.preventDefault();
+    try {
+      await fetch('/api/ormas', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          userEmail: currentUser?.email,
+          namaOrmas: metadata.namaOrmas,
+          namaSingkat: metadata.namaSingkat,
+          jenisOrganisasi: metadata.jenisOrganisasi,
+          alamat: metadata.alamat,
+          kodePos: metadata.kodePos,
+          telepon: metadata.telepon,
+        }),
+      });
+    } catch (err) {
+      console.warn('Gagal sinkron metadata ke API:', err);
+    }
     logActivity(
       'Pembaruan Identitas & Metadata',
       `Informasi profil organisasi (${metadata.namaOrmas || 'Ormas'}) berhasil disimpan dan diperbarui.`
@@ -2855,7 +2872,7 @@ export default function OrmasOrganisasiPage() {
       {/* MODAL EDIT ANGGOTA                                                        */}
       {/* ========================================================================= */}
       {editingMember && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/60 backdrop-blur-xs animate-in fade-in duration-200 overflow-y-auto modal-backdrop">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-slate-950/60 overflow-y-auto modal-backdrop">
           <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] flex flex-col my-auto overflow-hidden modal-card">
             <div className="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 shrink-0">
               <div>

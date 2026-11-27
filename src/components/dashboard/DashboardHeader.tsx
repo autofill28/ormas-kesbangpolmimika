@@ -114,7 +114,7 @@ export default function DashboardHeader() {
   const breadcrumbs = getBreadcrumbs();
 
   return (
-    <header className="sticky top-0 z-20 h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/90 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between shadow-2xs transition-colors">
+    <header className="sticky top-0 z-20 h-16 bg-white dark:bg-slate-900 border-b border-slate-200/90 dark:border-slate-800 px-4 sm:px-6 flex items-center justify-between transition-colors">
       {/* Left: Mobile Toggle, Desktop Collapse & Breadcrumbs */}
       <div className="flex items-center gap-2 sm:gap-3">
         {/* Mobile Sidebar Toggle */}

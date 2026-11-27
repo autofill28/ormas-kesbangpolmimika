@@ -112,6 +112,49 @@ h1, h2, h3, h4, .font-heading {
   transform: translateZ(0);
 }
 
+/* Lightweight GPU-only Dashboard Page & Section Entrance Animations */
+@keyframes dashboardPageEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.dashboard-page-enter {
+  animation: dashboardPageEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) backwards;
+}
+
+.dashboard-page-enter > *:nth-child(1) {
+  animation: dashboardPageEnter 0.2s cubic-bezier(0.22, 1, 0.36, 1) 0ms backwards;
+}
+
+.dashboard-page-enter > *:nth-child(2) {
+  animation: dashboardPageEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) 20ms backwards;
+}
+
+.dashboard-page-enter > *:nth-child(3) {
+  animation: dashboardPageEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) 40ms backwards;
+}
+
+.dashboard-page-enter > *:nth-child(4) {
+  animation: dashboardPageEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) 60ms backwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-page-enter,
+  .dashboard-page-enter > *,
+  .animate-fade-in-up,
+  .modal-backdrop,
+  .modal-card {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
 /* Print Stylesheet */
 @media print {
   @page {

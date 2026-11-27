@@ -76,34 +76,50 @@ export default function Navbar() {
         : "bg-transparent text-white border-b border-transparent h-24"
         }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between">
-        {/* Logo & Title */}
-        <div className="flex items-center gap-3.5">
-          <Image
-            src="/assets/pic/meno_adapted.png"
-            alt="Logo Kesbangpol Mimika"
-            width={52}
-            height={52}
-            priority
-            className="h-11 sm:h-12 w-auto object-contain"
-          />
-          <div>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-full flex items-center justify-between gap-4">
+        {/* Logo Pemda & Kesbangpol + Title */}
+        <a href="#beranda" className="flex items-center gap-2.5 sm:gap-3 min-w-0 shrink-0">
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <Image
+              src="/assets/pic/logo_kabupatenmimika_removebg.png"
+              alt="Lambang Pemerintah Kabupaten Mimika"
+              width={48}
+              height={48}
+              priority
+              className="h-9 sm:h-11 w-auto object-contain shrink-0"
+            />
+            <span
+              aria-hidden="true"
+              className={`h-7 sm:h-8 w-px transition-colors shrink-0 ${
+                isScrolled ? "bg-slate-200" : "bg-white/25"
+              }`}
+            />
+            <Image
+              src="/assets/pic/meno_adapted.png"
+              alt="Logo Kesbangpol Mimika"
+              width={48}
+              height={48}
+              priority
+              className="h-9 sm:h-11 w-auto object-contain shrink-0"
+            />
+          </div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className={`text-[11px] sm:text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded ${isScrolled ? "bg-blue-100 text-blue-900" : "bg-slate-900 text-amber-300 border border-slate-800"}`}>
+              <span className={`text-[10px] sm:text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded shrink-0 ${isScrolled ? "bg-blue-100 text-blue-900" : "bg-slate-900 text-amber-300 border border-slate-800"}`}>
                 SI-ORMAS
               </span>
-              <span className={`text-[11px] sm:text-xs font-bold tracking-widest uppercase ${isScrolled ? "text-slate-500" : "text-amber-200/90"}`}>
+              <span className={`hidden sm:inline text-[11px] sm:text-xs font-bold tracking-widest uppercase truncate ${isScrolled ? "text-slate-500" : "text-amber-200/90"}`}>
                 MENO SODAK KANDA
               </span>
             </div>
-            <h1 className={`text-sm sm:text-base lg:text-lg font-bold leading-tight transition-colors font-heading ${isScrolled ? "text-slate-900" : "text-white"}`}>
+            <h1 className={`text-xs sm:text-sm lg:text-base font-bold leading-tight transition-colors font-heading truncate mt-0.5 ${isScrolled ? "text-slate-900" : "text-white"}`}>
               Bakesbangpol Kab. Mimika
             </h1>
           </div>
-        </div>
+        </a>
 
         {/* Desktop Navigation Links */}
-        <nav className="hidden md:flex items-center gap-8">
+        <nav className="hidden lg:flex items-center gap-6 xl:gap-8">
           {[
             { id: "beranda", label: "Beranda" },
             { id: "statistik", label: "Statistik" },
@@ -114,7 +130,7 @@ export default function Navbar() {
             <a
               key={link.id}
               href={`#${link.id}`}
-              className={`relative text-sm lg:text-[15px] font-semibold tracking-normal transition-colors py-1.5 ${activeSection === link.id
+              className={`relative whitespace-nowrap text-sm lg:text-[15px] font-semibold tracking-normal transition-colors py-1.5 ${activeSection === link.id
                 ? isScrolled
                   ? "text-blue-900 font-bold"
                   : "text-amber-300 font-bold"
@@ -135,10 +151,10 @@ export default function Navbar() {
         </nav>
 
         {/* Action CTAs - Matte solid buttons */}
-        <div className="hidden md:flex items-center gap-3.5">
+        <div className="hidden lg:flex items-center gap-3 shrink-0">
           <a
             href="#alur-syarat"
-            className={`text-sm font-semibold px-4 py-2 rounded-lg transition-colors ${isScrolled
+            className={`whitespace-nowrap text-sm font-semibold px-3.5 py-2 rounded-lg transition-colors ${isScrolled
               ? "text-slate-700 hover:text-blue-900 hover:bg-slate-100"
               : "text-white hover:bg-white/10"
               }`}
@@ -149,7 +165,7 @@ export default function Navbar() {
             <Link
               href={dashboardHref}
               title={`Masuk ke Dashboard (${currentUser?.role === 'superadmin' || currentUser?.role === 'verifikator' ? 'Admin Kesbangpol' : 'Ormas'})`}
-              className={`inline-flex items-center gap-2 text-sm font-bold text-white px-5 py-2.5 rounded-lg transition-colors active:scale-98 shadow-sm ${
+              className={`whitespace-nowrap inline-flex items-center gap-2 text-sm font-bold text-white px-5 py-2.5 rounded-lg transition-colors active:scale-98 shadow-sm ${
                 isScrolled
                   ? "bg-blue-900 hover:bg-blue-800"
                   : "bg-blue-600 hover:bg-blue-700"
@@ -163,7 +179,7 @@ export default function Navbar() {
           ) : (
             <Link
               href="/login"
-              className={`inline-flex items-center gap-2 text-sm font-bold text-white px-5 py-2.5 rounded-lg transition-colors active:scale-98 ${
+              className={`whitespace-nowrap inline-flex items-center gap-2 text-sm font-bold text-white px-5 py-2.5 rounded-lg transition-colors active:scale-98 ${
                 isScrolled
                   ? "bg-blue-900 hover:bg-blue-800"
                   : "bg-blue-600 hover:bg-blue-700"
@@ -180,7 +196,7 @@ export default function Navbar() {
         {/* Mobile Menu Toggle */}
         <button
           onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          className={`md:hidden p-2 rounded-lg transition-colors ${isScrolled ? "text-slate-700 hover:bg-slate-100" : "text-white hover:bg-white/10"
+          className={`lg:hidden p-2 rounded-lg transition-colors shrink-0 ${isScrolled ? "text-slate-700 hover:bg-slate-100" : "text-white hover:bg-white/10"
             }`}
           aria-label="Toggle menu"
         >
@@ -197,7 +213,7 @@ export default function Navbar() {
       {/* Mobile Menu Dropdown */}
       {isMobileMenuOpen && (
         <div
-          className={`md:hidden border-b px-5 pt-4 pb-6 space-y-4 transition-colors ${isScrolled
+          className={`lg:hidden border-b px-5 pt-4 pb-6 space-y-4 transition-colors ${isScrolled
             ? "bg-white text-slate-900 border-slate-200"
             : "bg-slate-950/95 text-white border-slate-800"
             }`}

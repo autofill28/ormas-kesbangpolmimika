@@ -233,6 +233,13 @@ export default function OrmasSubmissionModal({
               <option value="">-- Pilih --</option>
               <option value="ORMAS">ORMAS</option>
               <option value="FKUB">FKUB</option>
+              <option value="Kepemudaan">Kepemudaan / OKP</option>
+              <option value="Keagamaan">Keagamaan</option>
+              <option value="Kebudayaan & Adat">Kebudayaan &amp; Adat</option>
+              <option value="Profesi">Profesi</option>
+              <option value="Sosial Kemasyarakatan">Sosial Kemasyarakatan</option>
+              <option value="Lingkungan Hidup">Lingkungan Hidup</option>
+              <option value="LSM">LSM / Yayasan</option>
             </select>
           </div>
 
