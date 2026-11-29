@@ -437,14 +437,17 @@ export default function DatabasePenggunaPage() {
     <div className="space-y-6">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-3 px-4 py-3 bg-slate-900 text-white rounded-xl shadow-2xl border border-slate-700 animate-in fade-in slide-in-from-bottom-3 duration-200 text-xs">
-          <div className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
-          <span className="font-semibold">{toastMessage}</span>
+        <div className="fixed bottom-6 right-6 z-[100] flex items-center gap-2.5 px-4 py-2.5 bg-slate-900 text-white rounded-lg shadow-lg border border-slate-700 text-xs">
+          <div className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+          <span className="font-medium">{toastMessage}</span>
           <button
             onClick={() => setToastMessage(null)}
-            className="text-slate-400 hover:text-white ml-2 text-sm font-bold"
+            aria-label="Tutup"
+            className="text-slate-400 hover:text-white ml-1 p-0.5 cursor-pointer"
           >
-            ✕
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
           </button>
         </div>
       )}
@@ -452,8 +455,8 @@ export default function DatabasePenggunaPage() {
       {/* Header & Primary Actions */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-            Database Akun Pengguna & Administrator
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
+            Database Akun Pengguna &amp; Administrator
           </h1>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             Manajemen terpisah antara Akun Petugas Kesbangpol dan Akun User Pengajuan Ormas.
@@ -463,7 +466,7 @@ export default function DatabasePenggunaPage() {
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <button
             onClick={handleExportCsv}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-300 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-all shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200 dark:border-emerald-800 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 transition-colors cursor-pointer"
             title="Ekspor daftar ke format CSV"
           >
             <svg className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -474,7 +477,7 @@ export default function DatabasePenggunaPage() {
 
           <button
             onClick={handlePrintPdf}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-blue-700 dark:text-sky-300 bg-blue-50 dark:bg-blue-950/60 border border-blue-300 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-all shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-blue-700 dark:text-sky-300 bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/60 transition-colors cursor-pointer"
             title="Cetak atau simpan sebagai dokumen PDF"
           >
             <svg className="w-3.5 h-3.5 text-blue-600 dark:text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -485,7 +488,7 @@ export default function DatabasePenggunaPage() {
 
           <button
             onClick={handleResetToDefault}
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition-all shadow-2xs cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700/80 transition-colors cursor-pointer"
             title="Sinkronisasi ulang dari database"
           >
             <svg className="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -499,132 +502,82 @@ export default function DatabasePenggunaPage() {
               setFormError(null);
               setShowAddModal(true);
             }}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-lg text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 shadow-sm transition-all active:scale-[0.99] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 transition-colors cursor-pointer"
           >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
+            <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12 4v16m8-8H4" />
             </svg>
-            Tambah Pengguna
+            <span>Tambah Pengguna</span>
           </button>
         </div>
       </div>
 
-      {/* Summary Metric Cards */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        {/* Metric 1: Petugas Kesbangpol */}
-        <div
-          onClick={() => setActiveTab('admin')}
-          className={`p-4 rounded-xl border transition-all cursor-pointer ${
-            activeTab === 'admin'
-              ? 'bg-blue-50/50 dark:bg-blue-950/30 border-blue-400 dark:border-blue-700 ring-2 ring-blue-500/20'
-              : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 hover:border-slate-300 shadow-2xs'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                Admin Kesbangpol
-              </p>
-              <p className="text-2xl font-black text-blue-700 dark:text-blue-400 mt-1">{adminCount}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Petugas & Verifikator SKT</p>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 flex items-center justify-center border border-blue-200 dark:border-blue-800">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
-            </div>
-          </div>
-        </div>
+      {/* Ringkasan Akun Terpadu */}
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800">
+          <button
+            type="button"
+            onClick={() => setActiveTab('admin')}
+            className={`p-4 sm:p-5 text-left transition-colors cursor-pointer ${
+              activeTab === 'admin' ? 'bg-slate-50/90 dark:bg-slate-800/50' : 'hover:bg-slate-50/50 dark:hover:bg-slate-800/20'
+            }`}
+          >
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Admin Kesbangpol</p>
+            <p className="mt-1.5 text-2xl font-bold text-slate-900 dark:text-white tabular-nums">{adminCount}</p>
+            <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">Petugas &amp; Verifikator SKT</p>
+          </button>
 
-        {/* Metric 2: User Pengajuan Ormas */}
-        <div
-          onClick={() => setActiveTab('ormas')}
-          className={`p-4 rounded-xl border transition-all cursor-pointer ${
-            activeTab === 'ormas'
-              ? 'bg-emerald-50/50 dark:bg-emerald-950/30 border-emerald-400 dark:border-emerald-700 ring-2 ring-emerald-500/20'
-              : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 hover:border-slate-300 shadow-2xs'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                User Pengajuan Ormas
-              </p>
-              <p className="text-2xl font-black text-emerald-600 dark:text-emerald-400 mt-1">{ormasCount}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Pemohon Layanan Mandiri</p>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center border border-emerald-200 dark:border-emerald-800">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
-            </div>
-          </div>
-        </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab('ormas')}
+            className={`p-4 sm:p-5 text-left transition-colors cursor-pointer ${
+              activeTab === 'ormas' ? 'bg-slate-50/90 dark:bg-slate-800/50' : 'hover:bg-slate-50/50 dark:hover:bg-slate-800/20'
+            }`}
+          >
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">User Pengajuan Ormas</p>
+            <p className="mt-1.5 text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{ormasCount}</p>
+            <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">Pemohon Layanan Mandiri</p>
+          </button>
 
-        {/* Metric 3: Akun Aktif */}
-        <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-2xs flex items-center justify-between">
-          <div>
-            <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              Status Akun Aktif
-            </p>
-            <p className="text-2xl font-black text-teal-600 dark:text-teal-400 mt-1">{activeCount}</p>
-            <p className="text-[10px] text-slate-400 mt-0.5">Dapat login & beraktivitas</p>
+          <div className="p-4 sm:p-5">
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Status Akun Aktif</p>
+            <p className="mt-1.5 text-2xl font-bold text-blue-600 dark:text-blue-400 tabular-nums">{activeCount}</p>
+            <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">Dapat login &amp; beraktivitas</p>
           </div>
-          <div className="w-10 h-10 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center border border-teal-100 dark:border-teal-900/60">
-            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-          </div>
-        </div>
 
-        {/* Metric 4: Total Semua Pengguna */}
-        <div
-          onClick={() => setActiveTab('semua')}
-          className={`p-4 rounded-xl border transition-all cursor-pointer ${
-            activeTab === 'semua'
-              ? 'bg-slate-100 dark:bg-slate-800 border-slate-400 dark:border-slate-600 ring-2 ring-slate-400/20'
-              : 'bg-white dark:bg-slate-900 border-slate-200/90 dark:border-slate-800 hover:border-slate-300 shadow-2xs'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <div>
-              <p className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                Total Seluruh Akun
-              </p>
-              <p className="text-2xl font-black text-slate-900 dark:text-white mt-1">{totalCount}</p>
-              <p className="text-[10px] text-slate-400 mt-0.5">Admin + Ormas Terdaftar</p>
-            </div>
-            <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center border border-slate-200 dark:border-slate-700">
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-              </svg>
-            </div>
-          </div>
+          <button
+            type="button"
+            onClick={() => setActiveTab('semua')}
+            className={`p-4 sm:p-5 text-left transition-colors cursor-pointer ${
+              activeTab === 'semua' ? 'bg-slate-50/90 dark:bg-slate-800/50' : 'hover:bg-slate-50/50 dark:hover:bg-slate-800/20'
+            }`}
+          >
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Seluruh Akun</p>
+            <p className="mt-1.5 text-2xl font-bold text-slate-900 dark:text-white tabular-nums">{totalCount}</p>
+            <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">Admin + Ormas Terdaftar</p>
+          </button>
         </div>
       </div>
 
       {/* Main Tab Navigation & Filter Bar */}
-      <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/90 dark:border-slate-800 shadow-2xs space-y-3 transition-colors">
+      <div className="p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 space-y-3 transition-colors">
         <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
-          {/* Distinct Tab Buttons: Admin Kesbangpol vs User Pengajuan Ormas vs Semua */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1 md:pb-0 text-xs">
+          {/* Tab Buttons */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0 text-xs">
             <button
               onClick={() => setActiveTab('admin')}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg font-bold transition-all shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 cursor-pointer ${
                 activeTab === 'admin'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  ? 'bg-slate-900 text-white dark:bg-blue-600'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-              </svg>
               <span>Admin Kesbangpol</span>
               <span
-                className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
                   activeTab === 'admin'
-                    ? 'bg-blue-800 text-white'
-                    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
               >
                 {adminCount}
@@ -633,21 +586,18 @@ export default function DatabasePenggunaPage() {
 
             <button
               onClick={() => setActiveTab('ormas')}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg font-bold transition-all shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 cursor-pointer ${
                 activeTab === 'ormas'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  ? 'bg-slate-900 text-white dark:bg-emerald-600'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
-              </svg>
               <span>User Pengajuan Ormas</span>
               <span
-                className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
                   activeTab === 'ormas'
-                    ? 'bg-emerald-800 text-white'
-                    : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'
                 }`}
               >
                 {ormasCount}
@@ -656,15 +606,15 @@ export default function DatabasePenggunaPage() {
 
             <button
               onClick={() => setActiveTab('semua')}
-              className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-lg font-bold transition-all shrink-0 cursor-pointer ${
+              className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg font-medium transition-colors shrink-0 cursor-pointer ${
                 activeTab === 'semua'
-                  ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-900 shadow-xs'
-                  : 'text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700'
+                  ? 'bg-slate-900 text-white dark:bg-slate-700'
+                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800'
               }`}
             >
-              <span>Semua Akun (Tabel Terpisah)</span>
+              <span>Semua Akun</span>
               <span
-                className={`ml-1 px-1.5 py-0.5 rounded-full text-[10px] font-black ${
+                className={`px-1.5 py-0.5 rounded text-[10px] font-semibold ${
                   activeTab === 'semua'
                     ? 'bg-slate-900 text-slate-200 dark:bg-slate-400 dark:text-slate-900'
                     : 'bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300'

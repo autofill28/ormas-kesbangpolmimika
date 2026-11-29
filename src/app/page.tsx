@@ -103,7 +103,7 @@ export default async function Home() {
   const proses = total - resmi;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-800 flex flex-col font-sans">
+    <div className="min-h-screen bg-white text-[#1D1D1F] flex flex-col font-sans">
       {/* Navbar */}
       <Navbar />
 

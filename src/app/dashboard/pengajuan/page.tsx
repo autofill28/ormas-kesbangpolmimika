@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import TableBadge from '@/components/dashboard/TableBadge';
 import PengajuanLoading from '@/app/dashboard/pengajuan/loading';
@@ -323,13 +324,9 @@ export default function PengajuanPage() {
     <div className="space-y-6 font-sans pb-12">
       {/* Toast Notifikasi Mengambang */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 p-4 rounded-2xl bg-slate-900 text-white shadow-2xl flex items-center gap-3 border border-slate-700 animate-in fade-in slide-in-from-bottom-4">
-          <div className="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/40">
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
-            </svg>
-          </div>
-          <p className="text-xs font-semibold">{toastMessage}</p>
+        <div className="fixed bottom-6 right-6 z-[100] px-4 py-2.5 rounded-lg bg-slate-900 text-white shadow-lg flex items-center gap-2.5 border border-slate-700">
+          <span className="w-2 h-2 rounded-full bg-emerald-400 shrink-0" />
+          <p className="text-xs font-medium">{toastMessage}</p>
         </div>
       )}
 
@@ -575,7 +572,7 @@ export default function PengajuanPage() {
               return (
                 <div
                   key={item.id}
-                  className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl border border-slate-200/90 dark:border-slate-800 p-5 sm:p-6 shadow-xs hover:shadow-md transition-all flex flex-col justify-between space-y-4 hover:border-blue-300 dark:hover:border-blue-700 group relative"
+                  className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 p-4 sm:p-5 transition-colors flex flex-col justify-between space-y-3.5 hover:border-slate-300 dark:hover:border-slate-700 group relative"
                 >
                   {/* Top Card: Status Badge & Jenis Ormas */}
                   <div className="space-y-3">
@@ -583,7 +580,7 @@ export default function PengajuanPage() {
                       <TableBadge status={item.status} />
 
                       {isNewlySubmitted && (
-                        <span className="px-2 py-0.5 text-[9px] font-black uppercase tracking-wider bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300 rounded-full border border-emerald-300 dark:border-emerald-800 shrink-0">
+                        <span className="px-2 py-0.5 text-[10px] font-medium bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 rounded-md border border-emerald-200 dark:border-emerald-800 shrink-0">
                           Baru Masuk
                         </span>
                       )}
@@ -591,27 +588,27 @@ export default function PengajuanPage() {
 
                     {/* Nama Organisasi */}
                     <div>
-                      <h2 className="text-base sm:text-lg font-black text-slate-900 dark:text-white leading-tight group-hover:text-blue-600 dark:group-hover:text-sky-400 transition-colors">
+                      <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white leading-snug group-hover:text-blue-600 dark:group-hover:text-sky-400 transition-colors">
                         {item.namaOrmas}
                       </h2>
-                      <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] font-semibold text-slate-500 dark:text-slate-400">
+                      <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] font-medium text-slate-500 dark:text-slate-400">
                         {item.singkatan && (
-                          <span className="px-1.5 py-0.2 bg-slate-100 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300 font-bold">
+                          <span className="px-1.5 py-0.5 bg-slate-100 dark:bg-slate-800 rounded text-slate-700 dark:text-slate-300 font-semibold">
                             {item.singkatan}
                           </span>
                         )}
-                        <span>•</span>
+                        <span>&bull;</span>
                         <span className="text-slate-600 dark:text-slate-300">{item.jenisOrmas}</span>
                       </div>
                     </div>
 
                     {/* Nomor Tiket dengan Tombol Salin */}
-                    <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between text-xs">
+                    <div className="p-2.5 rounded-lg bg-slate-50 dark:bg-slate-800/60 border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between text-xs">
                       <div>
-                        <span className="text-[10px] font-bold text-slate-400 block uppercase tracking-wider">
+                        <span className="text-[10px] font-medium text-slate-400 block">
                           No. Registrasi / Tiket
                         </span>
-                        <span className="font-mono font-black text-slate-800 dark:text-slate-100 text-xs">
+                        <span className="font-mono font-semibold text-slate-800 dark:text-slate-100 text-xs">
                           {ticket}
                         </span>
                       </div>
@@ -667,25 +664,44 @@ export default function PengajuanPage() {
                         </svg>
                         <span>Masuk: <strong>{item.tanggalPengajuan || '-'}</strong></span>
                       </div>
+
+                      {/* Progres Kelengkapan */}
+                      <div className="pt-1.5 space-y-1">
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span className="font-medium text-slate-500 dark:text-slate-400">Progres Berkas</span>
+                          <span className="font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
+                            {item.kelengkapanPersen ?? 0}% ({item.totalDokumen ?? 0}/8 Dok &bull; {item.totalAnggota ?? 0} Angg)
+                          </span>
+                        </div>
+                        <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                          <div
+                            className={`h-full rounded-full transition-all duration-300 ${
+                              (item.kelengkapanPersen ?? 0) >= 80
+                                ? 'bg-emerald-500'
+                                : (item.kelengkapanPersen ?? 0) >= 40
+                                ? 'bg-amber-500'
+                                : 'bg-blue-600'
+                            }`}
+                            style={{ width: `${item.kelengkapanPersen ?? 0}%` }}
+                          />
+                        </div>
+                      </div>
                     </div>
                   </div>
 
-                  {/* Tombol Aksi Utama yang Sangat Jelas & Ramah */}
+                  {/* Tombol Aksi Utama */}
                   <div className="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center gap-2">
                     <Link
                       href={`/dashboard/pengajuan/${item.id}`}
-                      className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold text-white bg-blue-600 hover:bg-blue-500 active:bg-blue-700 rounded-xl transition-all shadow-xs hover:shadow group-hover:bg-blue-600"
+                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-lg transition-colors"
                     >
                       <span>Verifikasi Berkas</span>
-                      <svg className="w-4 h-4 transition-transform group-hover:translate-x-1" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M14 5l7 7m0 0l-7 7m7-7H3" />
-                      </svg>
                     </Link>
                     <button
                       type="button"
                       onClick={() => setPreviewSubmission(item)}
                       title="Pratinjau Ringkas Identitas &amp; Dokumen"
-                      className="p-2.5 text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
+                      className="p-2 text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg transition-colors cursor-pointer"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -696,7 +712,7 @@ export default function PengajuanPage() {
                       type="button"
                       onClick={() => handlePrintTandaTerima(item)}
                       title="Cetak Bukti Tanda Terima (PDF)"
-                      className="p-2.5 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200/80 dark:border-emerald-800 rounded-xl transition-colors cursor-pointer"
+                      className="p-2 text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/50 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 border border-emerald-200/80 dark:border-emerald-800 rounded-lg transition-colors cursor-pointer"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
@@ -721,6 +737,7 @@ export default function PengajuanPage() {
                     <th className="py-3 px-4 font-medium">No. Registrasi / Tiket</th>
                     <th className="py-3 px-4 font-medium">Ketua Umum &amp; Kontak</th>
                     <th className="py-3 px-4 font-medium">Lokasi &amp; Distrik</th>
+                    <th className="py-3 px-4 font-medium">Progres Berkas</th>
                     <th className="py-3 px-4 font-medium">Status Pengajuan</th>
                     <th className="py-3 px-4 text-center font-medium">Aksi</th>
                   </tr>
@@ -790,6 +807,24 @@ export default function PengajuanPage() {
                             {item.alamat || 'Kabupaten Mimika'}
                           </span>
                         </td>
+                        <td className="py-3.5 px-4 min-w-[155px]">
+                          <div className="flex items-center justify-between text-[11px] mb-1">
+                            <span className="font-semibold text-slate-800 dark:text-slate-200 tabular-nums">{item.kelengkapanPersen ?? 0}%</span>
+                            <span className="text-slate-400 dark:text-slate-500 tabular-nums">{item.totalDokumen ?? 0}/8 Dok &bull; {item.totalAnggota ?? 0} Angg</span>
+                          </div>
+                          <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                            <div
+                              className={`h-full rounded-full transition-all duration-300 ${
+                                (item.kelengkapanPersen ?? 0) >= 80
+                                  ? 'bg-emerald-500'
+                                  : (item.kelengkapanPersen ?? 0) >= 40
+                                  ? 'bg-amber-500'
+                                  : 'bg-blue-600'
+                              }`}
+                              style={{ width: `${item.kelengkapanPersen ?? 0}%` }}
+                            />
+                          </div>
+                        </td>
                         <td className="py-3.5 px-4">
                           <TableBadge status={item.status} />
                         </td>
@@ -813,13 +848,15 @@ export default function PengajuanPage() {
           </div>
         )
       ) : (
-        /* Empty State yang Bersahabat */
-        <div className="p-10 sm:p-14 bg-white dark:bg-slate-900 rounded-3xl border border-dashed border-slate-300 dark:border-slate-800 text-center space-y-4">
-          <div className="w-16 h-16 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto text-2xl">
-            🔍
+        /* Empty State */
+        <div className="p-10 sm:p-12 bg-white dark:bg-slate-900 rounded-xl border border-dashed border-slate-300 dark:border-slate-800 text-center space-y-3">
+          <div className="w-12 h-12 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-400 flex items-center justify-center mx-auto">
+            <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+            </svg>
           </div>
           <div className="space-y-1">
-            <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
+            <h3 className="text-base font-bold text-slate-900 dark:text-white">
               Tidak Ada Pengajuan yang Cocok
             </h3>
             <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-md mx-auto">
@@ -829,16 +866,16 @@ export default function PengajuanPage() {
           <button
             type="button"
             onClick={handleResetFilters}
-            className="px-5 py-2.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold rounded-xl transition-all shadow-xs"
+            className="px-4 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white text-xs font-semibold rounded-lg transition-colors cursor-pointer"
           >
             Tampilkan Semua Pengajuan
           </button>
         </div>
       )}
 
-      {/* Kontrol Navigasi Halaman (Pagination yang Ramah Pengguna) */}
+      {/* Kontrol Navigasi Halaman */}
       {totalPages > 1 && (
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/90 dark:border-slate-800 shadow-2xs">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-4 bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800">
           <div className="text-xs text-slate-500 dark:text-slate-400 font-medium">
             Halaman <strong className="text-slate-900 dark:text-white">{currentPage}</strong> dari{' '}
             <strong className="text-slate-900 dark:text-white">{totalPages}</strong> ({totalItems} Pengajuan)
@@ -849,13 +886,12 @@ export default function PengajuanPage() {
               type="button"
               onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
               disabled={currentPage === 1}
-              className="px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               &larr; Sebelumnya
             </button>
 
             {Array.from({ length: totalPages }, (_, i) => i + 1).map((pageNum) => {
-              // Batasi tampilan nomor halaman jika terlalu banyak
               if (
                 totalPages > 7 &&
                 pageNum !== 1 &&
@@ -877,9 +913,9 @@ export default function PengajuanPage() {
                   key={pageNum}
                   type="button"
                   onClick={() => setCurrentPage(pageNum)}
-                  className={`w-8 h-8 rounded-xl text-xs font-bold transition-all ${
+                  className={`w-8 h-8 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                     currentPage === pageNum
-                      ? 'bg-blue-600 text-white shadow-2xs'
+                      ? 'bg-slate-900 text-white dark:bg-blue-600'
                       : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700'
                   }`}
                 >
@@ -892,7 +928,7 @@ export default function PengajuanPage() {
               type="button"
               onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
               disabled={currentPage === totalPages}
-              className="px-3.5 py-2 text-xs font-bold rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+              className="px-3 py-1.5 text-xs font-medium rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
             >
               Selanjutnya &rarr;
             </button>
@@ -901,107 +937,112 @@ export default function PengajuanPage() {
       )}
 
       {/* Modal Pratinjau Cepat Berkas & Identitas Pengajuan */}
-      {previewSubmission && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/60 modal-backdrop">
+      {previewSubmission && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60 overflow-y-auto modal-backdrop"
+          onClick={() => setPreviewSubmission(null)}
+        >
           <div
-            className="fixed inset-0"
-            onClick={() => setPreviewSubmission(null)}
-          />
-          <div className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-800 p-6 z-10 space-y-5 animate-in zoom-in-95 duration-150">
+            onClick={(e) => e.stopPropagation()}
+            className="relative w-full max-w-lg bg-white dark:bg-slate-900 rounded-xl shadow-xl border border-slate-200 dark:border-slate-800 overflow-hidden my-auto max-h-[90vh] flex flex-col modal-card"
+          >
             {/* Modal Header */}
-            <div className="flex items-start justify-between gap-4 pb-4 border-b border-slate-100 dark:border-slate-800">
+            <div className="px-5 py-4 flex items-start justify-between gap-4 border-b border-slate-100 dark:border-slate-800 shrink-0">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-[10px] font-black uppercase tracking-wider bg-blue-100 text-blue-900 dark:bg-blue-950 dark:text-sky-300 px-2 py-0.5 rounded">
+                  <span className="text-[11px] font-medium bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 px-2 py-0.5 rounded">
                     Pratinjau Pengajuan
                   </span>
                   <TableBadge status={previewSubmission.status} />
                 </div>
-                <h3 className="text-lg font-bold text-slate-900 dark:text-white mt-1.5 leading-snug">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white mt-1.5 leading-snug">
                   {previewSubmission.namaOrmas}
                 </h3>
                 {previewSubmission.singkatan && (
                   <p className="text-xs text-slate-500 dark:text-slate-400 font-medium">
-                    Singkatan: <span className="font-bold text-slate-700 dark:text-slate-300">{previewSubmission.singkatan}</span>
+                    Singkatan: <span className="font-semibold text-slate-700 dark:text-slate-300">{previewSubmission.singkatan}</span>
                   </p>
                 )}
               </div>
               <button
                 type="button"
                 onClick={() => setPreviewSubmission(null)}
-                className="p-1.5 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
+                aria-label="Tutup"
+                className="p-1.5 text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-lg transition-colors cursor-pointer"
               >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
               </button>
             </div>
 
-            {/* Ticket Info Card */}
-            <div className="p-3.5 bg-slate-50 dark:bg-slate-800/60 rounded-xl border border-slate-200/80 dark:border-slate-700/80 flex items-center justify-between gap-3">
-              <div>
-                <span className="text-[10px] uppercase font-bold text-slate-400 block tracking-wider">Nomor Registrasi / Tiket</span>
-                <span className="font-mono font-bold text-sm text-slate-900 dark:text-white">
-                  {previewSubmission.nomorRegistrasi || previewSubmission.id}
-                </span>
+            <div className="p-5 overflow-y-auto flex-1 space-y-4">
+              {/* Ticket Info Bar */}
+              <div className="p-3 bg-slate-50 dark:bg-slate-800/60 rounded-lg border border-slate-200/70 dark:border-slate-700/70 flex items-center justify-between gap-3">
+                <div>
+                  <span className="text-[11px] font-medium text-slate-400 block">Nomor Registrasi / Tiket</span>
+                  <span className="font-mono font-semibold text-sm text-slate-900 dark:text-white">
+                    {previewSubmission.nomorRegistrasi || previewSubmission.id}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleCopyTicket(previewSubmission.nomorRegistrasi || previewSubmission.id)}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                >
+                  <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+                  </svg>
+                  <span>Salin</span>
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => handleCopyTicket(previewSubmission.nomorRegistrasi || previewSubmission.id)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-blue-700 dark:text-sky-300 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors shadow-2xs cursor-pointer"
-              >
-                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                </svg>
-                <span>Salin</span>
-              </button>
-            </div>
 
-            {/* Detail Grid */}
-            <div className="grid grid-cols-2 gap-3 text-xs">
-              <div className="space-y-0.5">
-                <span className="text-slate-400 text-[11px] block">Jenis / Bidang:</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">{previewSubmission.jenisOrmas || 'Sosial Kemasyarakatan'}</span>
-              </div>
-              <div className="space-y-0.5">
-                <span className="text-slate-400 text-[11px] block">Tanggal Pengajuan:</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">{previewSubmission.tanggalPengajuan || '-'}</span>
-              </div>
-              <div className="space-y-0.5">
-                <span className="text-slate-400 text-[11px] block">Ketua Umum:</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">{previewSubmission.ketuaUmum || previewSubmission.pendaftar || '-'}</span>
-              </div>
-              <div className="space-y-0.5">
-                <span className="text-slate-400 text-[11px] block">Kontak / Telepon:</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">{previewSubmission.telepon || '-'}</span>
-              </div>
-              <div className="col-span-2 space-y-0.5">
-                <span className="text-slate-400 text-[11px] block">Email Pemohon:</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">{previewSubmission.email || previewSubmission.pendaftarEmail || '-'}</span>
-              </div>
-              <div className="col-span-2 space-y-0.5">
-                <span className="text-slate-400 text-[11px] block">Domisili &amp; Alamat Sekretariat:</span>
-                <span className="font-semibold text-slate-800 dark:text-slate-200">
-                  {previewSubmission.alamat ? `${previewSubmission.alamat}, Distrik ${previewSubmission.distrik || 'Mimika Baru'}` : `Distrik ${previewSubmission.distrik || 'Mimika Baru'}`}
-                </span>
-              </div>
+              {/* Detail Key-Value List */}
+              <dl className="divide-y divide-slate-100 dark:divide-slate-800 border-t border-b border-slate-100 dark:border-slate-800 text-xs">
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <dt className="text-slate-500 dark:text-slate-400 font-medium">Jenis / Bidang</dt>
+                  <dd className="font-semibold text-slate-800 dark:text-slate-200 sm:text-right">{previewSubmission.jenisOrmas || 'Sosial Kemasyarakatan'}</dd>
+                </div>
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <dt className="text-slate-500 dark:text-slate-400 font-medium">Tanggal Pengajuan</dt>
+                  <dd className="font-medium text-slate-800 dark:text-slate-200 sm:text-right">{previewSubmission.tanggalPengajuan || '-'}</dd>
+                </div>
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <dt className="text-slate-500 dark:text-slate-400 font-medium">Ketua Umum</dt>
+                  <dd className="font-semibold text-slate-800 dark:text-slate-200 sm:text-right">{previewSubmission.ketuaUmum || previewSubmission.pendaftar || '-'}</dd>
+                </div>
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <dt className="text-slate-500 dark:text-slate-400 font-medium">Kontak / Telepon</dt>
+                  <dd className="font-medium text-slate-800 dark:text-slate-200 sm:text-right">{previewSubmission.telepon || '-'}</dd>
+                </div>
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <dt className="text-slate-500 dark:text-slate-400 font-medium">Email Pemohon</dt>
+                  <dd className="font-mono text-slate-800 dark:text-slate-200 sm:text-right">{previewSubmission.email || previewSubmission.pendaftarEmail || '-'}</dd>
+                </div>
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1">
+                  <dt className="text-slate-500 dark:text-slate-400 font-medium shrink-0">Domisili &amp; Sekretariat</dt>
+                  <dd className="font-medium text-slate-800 dark:text-slate-200 sm:text-right">
+                    {previewSubmission.alamat ? `${previewSubmission.alamat}, Distrik ${previewSubmission.distrik || 'Mimika Baru'}` : `Distrik ${previewSubmission.distrik || 'Mimika Baru'}`}
+                  </dd>
+                </div>
+              </dl>
             </div>
 
             {/* Modal Actions */}
-            <div className="flex flex-col sm:flex-row items-center justify-end gap-2.5 pt-4 border-t border-slate-100 dark:border-slate-800">
+            <div className="px-5 py-3.5 bg-slate-50/70 dark:bg-slate-900/60 border-t border-slate-100 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-end gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => handlePrintTandaTerima(previewSubmission)}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-xl transition-colors cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors cursor-pointer"
               >
-                <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                 </svg>
                 <span>Cetak Tanda Terima</span>
               </button>
               <Link
                 href={`/dashboard/pengajuan/${previewSubmission.id}`}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-xl transition-all shadow-xs"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 rounded-lg transition-colors"
               >
                 <span>Halaman Verifikasi Lengkap</span>
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -1010,7 +1051,8 @@ export default function PengajuanPage() {
               </Link>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

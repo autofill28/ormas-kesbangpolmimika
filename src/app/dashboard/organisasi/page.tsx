@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import TableBadge from '@/components/dashboard/TableBadge';
 import OrganisasiLoading from '@/app/dashboard/organisasi/loading';
 import { INITIAL_REGISTERED_ORMAS } from '@/data/dashboard-data';
@@ -314,7 +315,7 @@ export default function OrganisasiPage() {
                   >
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <span>📗 Ekspor Full Data (2 Kategori)</span>
+                        <span>Ekspor Full Data (2 Kategori)</span>
                       </div>
                       <p className="text-[10px] text-emerald-700 dark:text-emerald-400 font-normal mt-0.5">
                         Sheet Resmi &amp; Sheet Proses terpisah
@@ -330,7 +331,7 @@ export default function OrganisasiPage() {
                     onClick={() => handleExportExcel('resmi-only')}
                     className="w-full text-left px-3.5 py-2 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-between text-slate-700 dark:text-slate-300 cursor-pointer"
                   >
-                    <span>✓ Kategori Resmi Saja</span>
+                    <span>Kategori Resmi Saja</span>
                     <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-1.5 py-0.5 rounded font-mono">
                       XLS
                     </span>
@@ -341,7 +342,7 @@ export default function OrganisasiPage() {
                     onClick={() => handleExportExcel('proses-only')}
                     className="w-full text-left px-3.5 py-2 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-between text-slate-700 dark:text-slate-300 cursor-pointer"
                   >
-                    <span>⏳ Kategori Dalam Proses Saja</span>
+                    <span>Kategori Dalam Proses Saja</span>
                     <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 px-1.5 py-0.5 rounded font-mono">
                       XLS
                     </span>
@@ -354,7 +355,7 @@ export default function OrganisasiPage() {
                     onClick={handleExportCsv}
                     className="w-full text-left px-3.5 py-2 hover:bg-slate-50 dark:hover:bg-slate-800 flex items-center justify-between text-slate-600 dark:text-slate-400 cursor-pointer"
                   >
-                    <span>📄 Format CSV Sederhana</span>
+                    <span>Format CSV Sederhana</span>
                     <span className="text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 px-1.5 py-0.5 rounded font-mono">
                       CSV
                     </span>
@@ -555,152 +556,120 @@ export default function OrganisasiPage() {
       </div>
 
       {/* Admin Ormas Detail Modal */}
-      {selectedOrmasForDetail && (
+      {selectedOrmasForDetail && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-2 sm:p-4 md:p-6 overflow-y-auto modal-backdrop"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 overflow-y-auto modal-backdrop"
           onClick={() => setSelectedOrmasForDetail(null)}
         >
           <div
-            className="bg-white dark:bg-slate-900 rounded-2xl sm:rounded-3xl max-w-2xl w-full p-4 sm:p-7 shadow-2xl border border-slate-200 dark:border-slate-800 relative my-auto max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] flex flex-col overflow-hidden modal-card text-slate-800 dark:text-slate-100"
+            className="bg-white dark:bg-slate-900 rounded-xl max-w-2xl w-full shadow-xl border border-slate-200 dark:border-slate-800 relative my-auto max-h-[90vh] flex flex-col overflow-hidden modal-card text-slate-800 dark:text-slate-100"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Close button */}
-            <button
-              onClick={() => setSelectedOrmasForDetail(null)}
-              className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-300 transition-colors font-bold text-sm z-10 shrink-0"
-              aria-label="Tutup modal"
-            >
-              ✕
-            </button>
-
-            {/* Scrollable Body */}
-            <div className="overflow-y-auto flex-1 pr-0.5 sm:pr-1 space-y-4">
-              {/* Institution Badge */}
-              <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3 pr-8">
-                <div className="flex items-center gap-2">
-                  <div className="w-2.5 h-2.5 rounded-full bg-blue-600"></div>
-                  <span className="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider text-slate-500 dark:text-slate-400">
-                    BAKESBANGPOL KABUPATEN MIMIKA • DETAIL ORGANISASI
-                  </span>
-                </div>
-                <span className="text-xs font-mono font-bold text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
-                  ID: {selectedOrmasForDetail.id}
-                </span>
-              </div>
-
-              {/* Header: Name & Status */}
-              <div>
-                <div className="flex flex-wrap items-center gap-2 mb-1.5">
+            {/* Header */}
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3 shrink-0">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2 mb-1">
                   <TableBadge status={selectedOrmasForDetail.statusSk} />
-                  <span className="text-xs font-bold text-blue-900 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/60 px-2.5 py-0.5 rounded-full border border-blue-200 dark:border-blue-900">
+                  <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded">
                     {selectedOrmasForDetail.jenisOrmas}
                   </span>
+                  <span className="text-[11px] font-mono text-slate-400">
+                    {selectedOrmasForDetail.id}
+                  </span>
                 </div>
-                <h2 className="text-lg sm:text-2xl font-black text-slate-900 dark:text-white leading-tight">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
                   {selectedOrmasForDetail.namaOrmas}
+                  {selectedOrmasForDetail.singkatan && (
+                    <span className="ml-1.5 text-sm font-medium text-slate-500 dark:text-slate-400">
+                      ({selectedOrmasForDetail.singkatan})
+                    </span>
+                  )}
                 </h2>
-                {selectedOrmasForDetail.singkatan && (
-                  <p className="text-xs sm:text-sm font-bold text-blue-700 dark:text-blue-400 mt-1">
-                    Singkatan: <span className="font-mono bg-blue-50 dark:bg-blue-950 px-2 py-0.5 rounded border border-blue-200 dark:border-blue-900">{selectedOrmasForDetail.singkatan}</span>
-                  </p>
-                )}
               </div>
-
-              {/* Information Grid */}
-              <div className="bg-slate-50/90 dark:bg-slate-950/60 rounded-2xl p-3.5 sm:p-5 border border-slate-200/80 dark:border-slate-800 space-y-3.5 text-xs">
-                {/* SKT Card */}
-                <div className="bg-white dark:bg-slate-900 p-3 sm:p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 shadow-2xs">
-                  <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
-                      Nomor SKT / SK Kesbangpol
-                    </span>
-                    <span className="font-mono font-bold text-xs sm:text-sm text-slate-900 dark:text-amber-400 mt-0.5 block select-all break-all">
-                      {selectedOrmasForDetail.nomorSk}
-                    </span>
-                  </div>
-                  <button
-                    onClick={() => handleCopy(selectedOrmasForDetail.nomorSk, 'skt')}
-                    className={`inline-flex items-center justify-center gap-1 px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
-                      copiedText === 'skt'
-                        ? 'bg-emerald-600 text-white shadow-2xs'
-                        : 'bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200'
-                    }`}
-                  >
-                    {copiedText === 'skt' ? (
-                      <>
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                        </svg>
-                        Tersalin!
-                      </>
-                    ) : (
-                      <>
-                        <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                        </svg>
-                        Salin SK
-                      </>
-                    )}
-                  </button>
-                </div>
-
-                {/* Data Rows */}
-                <div className="space-y-2">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-1 py-1.5 border-b border-slate-200/60 dark:border-slate-800/80">
-                    <span className="font-bold text-slate-500 dark:text-slate-400">Ketua Umum:</span>
-                    <span className="sm:col-span-2 font-bold text-slate-900 dark:text-white text-xs sm:text-sm">
-                      {selectedOrmasForDetail.ketuaUmum}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-1 py-1.5 border-b border-slate-200/60 dark:border-slate-800/80">
-                    <span className="font-bold text-slate-500 dark:text-slate-400">Masa Berlaku SKT:</span>
-                    <span className="sm:col-span-2 font-semibold text-slate-800 dark:text-slate-200 font-mono">
-                      {selectedOrmasForDetail.tanggalBerlaku}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-1 py-1.5 border-b border-slate-200/60 dark:border-slate-800/80">
-                    <span className="font-bold text-slate-500 dark:text-slate-400">Alamat Sekretariat:</span>
-                    <span className="sm:col-span-2 text-slate-800 dark:text-slate-200 leading-relaxed font-medium">
-                      {selectedOrmasForDetail.alamat}
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-1 py-1.5 border-b border-slate-200/60 dark:border-slate-800/80">
-                    <span className="font-bold text-slate-500 dark:text-slate-400">Telepon / WhatsApp:</span>
-                    <span className="sm:col-span-2 text-slate-800 dark:text-slate-200 font-mono">
-                      <a href={`tel:${selectedOrmasForDetail.telepon}`} className="text-blue-600 dark:text-blue-400 hover:underline">
-                        {selectedOrmasForDetail.telepon}
-                      </a>
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-1 py-1.5">
-                    <span className="font-bold text-slate-500 dark:text-slate-400">Email Resmi:</span>
-                    <span className="sm:col-span-2 text-slate-800 dark:text-slate-200 font-mono break-all">
-                      <a href={`mailto:${selectedOrmasForDetail.email}`} className="text-blue-600 dark:text-blue-400 hover:underline">
-                        {selectedOrmasForDetail.email}
-                      </a>
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Admin Verification Notice */}
-              <div className="bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200/80 dark:border-emerald-800 rounded-xl p-3 text-[11px] text-emerald-900 dark:text-emerald-300 flex items-start gap-2.5">
-                <svg className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+              <button
+                type="button"
+                onClick={() => setSelectedOrmasForDetail(null)}
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
+                aria-label="Tutup modal"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                 </svg>
-                <p className="leading-relaxed">
-                  Status legalitas organisasi ini diverifikasi aktif oleh Bakesbangpol Kabupaten Mimika. Semua berkas persyaratan telah dinyatakan sah.
-                </p>
+              </button>
+            </div>
+
+            {/* Scrollable Body */}
+            <div className="p-5 overflow-y-auto flex-1 space-y-4">
+              {/* SKT Highlight Row */}
+              <div className="bg-slate-50 dark:bg-slate-800/60 p-3 rounded-lg border border-slate-200/70 dark:border-slate-700/70 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div>
+                  <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 block">
+                    Nomor SKT / SK Kesbangpol
+                  </span>
+                  <span className="font-mono font-semibold text-xs sm:text-sm text-slate-900 dark:text-amber-400 mt-0.5 block select-all break-all">
+                    {selectedOrmasForDetail.nomorSk}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => handleCopy(selectedOrmasForDetail.nomorSk, 'skt')}
+                  className={`inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium transition-colors shrink-0 cursor-pointer ${
+                    copiedText === 'skt'
+                      ? 'bg-emerald-600 text-white'
+                      : 'bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700'
+                  }`}
+                >
+                  {copiedText === 'skt' ? 'Tersalin!' : 'Salin SK'}
+                </button>
               </div>
+
+              {/* Clean Key-Value Specification Rows */}
+              <dl className="divide-y divide-slate-100 dark:divide-slate-800 border-t border-b border-slate-100 dark:border-slate-800 text-xs">
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <dt className="font-medium text-slate-500 dark:text-slate-400">Ketua Umum</dt>
+                  <dd className="font-semibold text-slate-900 dark:text-white sm:text-right">
+                    {selectedOrmasForDetail.ketuaUmum}
+                  </dd>
+                </div>
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <dt className="font-medium text-slate-500 dark:text-slate-400">Masa Berlaku SKT</dt>
+                  <dd className="font-mono font-medium text-slate-800 dark:text-slate-200 sm:text-right">
+                    {selectedOrmasForDetail.tanggalBerlaku}
+                  </dd>
+                </div>
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1">
+                  <dt className="font-medium text-slate-500 dark:text-slate-400 shrink-0">Alamat Sekretariat</dt>
+                  <dd className="text-slate-800 dark:text-slate-200 leading-relaxed sm:text-right">
+                    {selectedOrmasForDetail.alamat}
+                  </dd>
+                </div>
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <dt className="font-medium text-slate-500 dark:text-slate-400">Telepon / WhatsApp</dt>
+                  <dd className="font-mono sm:text-right">
+                    <a href={`tel:${selectedOrmasForDetail.telepon}`} className="text-blue-600 dark:text-blue-400 hover:underline">
+                      {selectedOrmasForDetail.telepon}
+                    </a>
+                  </dd>
+                </div>
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <dt className="font-medium text-slate-500 dark:text-slate-400">Email Resmi</dt>
+                  <dd className="font-mono break-all sm:text-right">
+                    <a href={`mailto:${selectedOrmasForDetail.email}`} className="text-blue-600 dark:text-blue-400 hover:underline">
+                      {selectedOrmasForDetail.email}
+                    </a>
+                  </dd>
+                </div>
+              </dl>
+
+              <p className="text-[11px] text-emerald-700 dark:text-emerald-400 bg-emerald-50/70 dark:bg-emerald-950/30 border border-emerald-200/70 dark:border-emerald-900 rounded-lg px-3 py-2">
+                Terverifikasi aktif oleh Badan Kesbangpol Kabupaten Mimika.
+              </p>
             </div>
 
             {/* Modal Actions */}
-            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 sm:gap-2.5 pt-3 border-t border-slate-100 dark:border-slate-800 shrink-0 mt-3">
+            <div className="px-5 py-3.5 bg-slate-50/70 dark:bg-slate-900/60 border-t border-slate-100 dark:border-slate-800 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 shrink-0">
               <button
+                type="button"
                 onClick={() =>
                   selectedOrmasForDetail &&
                   printOrmasDetailPdf({
@@ -716,49 +685,58 @@ export default function OrganisasiPage() {
                     statusSkt: selectedOrmasForDetail.statusSk,
                   })
                 }
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl text-xs font-bold text-slate-700 dark:text-slate-300 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition-colors cursor-pointer"
               >
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
                 </svg>
-                Cetak Lembar Profil (PDF)
+                <span>Cetak Lembar Profil (PDF)</span>
               </button>
               <button
+                type="button"
                 onClick={() => setSelectedOrmasForDetail(null)}
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl text-xs font-bold text-white bg-slate-900 dark:bg-blue-600 hover:bg-slate-800 dark:hover:bg-blue-700 transition-colors shadow-2xs text-center"
+                className="w-full sm:w-auto px-4 py-2 rounded-lg text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 transition-colors text-center cursor-pointer"
               >
                 Tutup
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {/* Toast Notification */}
       {toastMsg && (
-        <div className="fixed bottom-5 right-5 z-50 px-4 py-3 rounded-xl bg-emerald-600 text-white text-xs font-bold shadow-lg flex items-center gap-2">
-          <span>✓</span>
+        <div className="fixed bottom-5 right-5 z-[100] px-4 py-2.5 rounded-lg bg-slate-900 text-white text-xs font-medium shadow-lg border border-slate-700 flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-emerald-400" />
           <span>{toastMsg}</span>
         </div>
       )}
 
       {/* Modal Tambah Data Ormas Baru */}
-      {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/60 overflow-y-auto modal-backdrop">
-          <div className="bg-white dark:bg-slate-900 w-full max-w-xl rounded-2xl border border-slate-200 dark:border-slate-800 shadow-2xl overflow-hidden my-auto max-h-[92vh] flex flex-col">
-            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between bg-slate-50/80 dark:bg-slate-950/50">
+      {showAddModal && typeof document !== 'undefined' && createPortal(
+        <div
+          className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-950/60 overflow-y-auto modal-backdrop"
+          onClick={() => setShowAddModal(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="bg-white dark:bg-slate-900 w-full max-w-xl rounded-xl border border-slate-200 dark:border-slate-800 shadow-xl overflow-hidden my-auto max-h-[90vh] flex flex-col modal-card"
+          >
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
               <div>
-                <h2 className="text-base font-bold text-slate-900 dark:text-white">
+                <h2 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white">
                   Input Data Organisasi Kemasyarakatan
                 </h2>
-                <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                <p className="text-xs text-slate-500 dark:text-slate-400">
                   Tambahkan data Ormas langsung ke direktori Kesbangpol Kabupaten Mimika.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-slate-800"
+                aria-label="Tutup"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
               >
                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -920,21 +898,22 @@ export default function OrganisasiPage() {
                 <button
                   type="button"
                   onClick={() => setShowAddModal(false)}
-                  className="px-4 py-2 rounded-lg font-semibold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                  className="px-3.5 py-2 rounded-lg font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isSavingNew}
-                  className="px-5 py-2 rounded-lg font-bold text-white bg-blue-600 hover:bg-blue-500 disabled:opacity-50"
+                  className="px-4 py-2 rounded-lg font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 disabled:opacity-50 cursor-pointer"
                 >
                   {isSavingNew ? 'Menyimpan...' : 'Simpan Data Ormas'}
                 </button>
               </div>
             </form>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

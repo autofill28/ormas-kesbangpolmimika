@@ -61,20 +61,7 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
   };
 
   // Activity Log State
-  const [logs, setLogs] = useState<LogItem[]>([
-    {
-      timestamp: '15-10-2022 12:32:24',
-      aktivitas: 'Pengajuan disiapkan oleh pemohon',
-      pesan: '-',
-      oleh: 'Pemohon Ormas',
-    },
-    {
-      timestamp: '15-10-2022 13:56:56',
-      aktivitas: 'Perubahan status menjadi diajukan oleh pemohon',
-      pesan: '-',
-      oleh: 'Pemohon Ormas',
-    },
-  ]);
+  const [logs, setLogs] = useState<LogItem[]>([]);
 
   // Tab 1 Form State (Status & Approval)
   const [approvalStatus, setApprovalStatus] = useState<StatusPengajuan>('diajukan');
@@ -133,6 +120,7 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
 
     const applySubmission = (sub: NonNullable<ReturnType<typeof getSubmissionById>>) => {
       if (!isMounted) return;
+
       setPendaftarEmail(sub.email || sub.pendaftarEmail || '');
       setPendaftarNama(sub.pendaftar || sub.ketuaUmum || '');
       setMetadata({
@@ -144,8 +132,10 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
         telepon: sub.telepon || '',
       });
       setKetuaNama(sub.ketuaUmum || sub.pendaftar || '');
+
       setCurrentStatus(sub.status || 'diajukan');
       setApprovalStatus(sub.status || 'diajukan');
+
       setLogs([
         {
           timestamp: `${sub.tanggalPengajuan} 08:30:00`,
@@ -161,7 +151,7 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
         },
       ]);
 
-      // Ambil riwayat log aktivitas dari database
+      // Ambil riwayat log aktivitas tambahan dari API jika ada
       if (sub.namaOrmas) {
         fetch(`/api/aktivitas?namaOrmas=${encodeURIComponent(sub.namaOrmas)}`)
           .then((res) => res.json())
@@ -170,10 +160,10 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
               setLogs(json.data);
             }
           })
-          .catch((err) => console.error('Error loading log aktivitas in admin:', err));
+          .catch(() => {});
       }
 
-      // Ambil dokumen dari database
+      // Ambil dokumen tambahan dari API jika ada
       const ormasQuery = sub.namaOrmas ? encodeURIComponent(sub.namaOrmas) : '';
       if (ormasQuery) {
         fetch(`/api/dokumen?namaOrmas=${ormasQuery}`)
@@ -242,127 +232,15 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
                 };
               });
 
-              setDocDetails((prev) => ({ ...prev, ...docMap }));
-              setUploadedDocs((prev) => ({ ...prev, ...upDocs }));
-              setUploadedSurat((prev) => ({ ...prev, ...upSurat }));
-            } else if (sub.id === 'SUBM-001' || sub.namaOrmas.includes('IWAPI')) {
-              setUploadedDocs({
-                logo: true,
-                foto: true,
-                akta: true,
-                npwp: true,
-                adart: true,
-                program: false,
-                kepemilikan: false,
-                susunan: true,
-              });
-              setUploadedSurat({
-                permohonan: true,
-                domisili: true,
-                formulir: true,
-                pernyataan: false,
-                keabsahan: false,
-                pengantar: false,
-                kemenkumham: false,
-              });
-              setDocDetails({
-                logo: {
-                  namaDokumen: 'Logo Organisasi',
-                  namaFile: 'logo_iwapi_mimika.jpg',
-                  fileUrl: '/uploads/dokumen/sample_dokumen.pdf',
-                  originalSizeFormatted: '1.8 MB',
-                  compressedSizeFormatted: '412 KB',
-                  ratio: '77%',
-                  tanggalUnggah: '15 Okt 2022, 12:30',
-                  inDatabase: true,
-                },
-                foto: {
-                  namaDokumen: 'Foto Kantor',
-                  namaFile: 'kantor_sekretariat.jpg',
-                  fileUrl: '/uploads/dokumen/sample_dokumen.pdf',
-                  originalSizeFormatted: '3.2 MB',
-                  compressedSizeFormatted: '640 KB',
-                  ratio: '80%',
-                  tanggalUnggah: '15 Okt 2022, 12:31',
-                  inDatabase: true,
-                },
-                akta: {
-                  namaDokumen: 'Akta Notaris',
-                  namaFile: 'akta_notaris_pendirian.pdf',
-                  fileUrl: '/uploads/dokumen/sample_dokumen.pdf',
-                  originalSizeFormatted: '4.5 MB',
-                  compressedSizeFormatted: '1.2 MB',
-                  ratio: '73%',
-                  tanggalUnggah: '15 Okt 2022, 12:32',
-                  inDatabase: true,
-                },
-                npwp: {
-                  namaDokumen: 'NPWP',
-                  namaFile: 'npwp_organisasi.pdf',
-                  fileUrl: '/uploads/dokumen/sample_dokumen.pdf',
-                  originalSizeFormatted: '1.4 MB',
-                  compressedSizeFormatted: '320 KB',
-                  ratio: '77%',
-                  tanggalUnggah: '15 Okt 2022, 12:33',
-                  inDatabase: true,
-                },
-                adart: {
-                  namaDokumen: 'AD / ART',
-                  namaFile: 'ad_art_organisasi.pdf',
-                  fileUrl: '/uploads/dokumen/sample_dokumen.pdf',
-                  originalSizeFormatted: '5.1 MB',
-                  compressedSizeFormatted: '1.5 MB',
-                  ratio: '70%',
-                  tanggalUnggah: '15 Okt 2022, 12:34',
-                  inDatabase: true,
-                },
-                susunan: {
-                  namaDokumen: 'Dokumen Susunan Pengurus',
-                  namaFile: 'sk_susunan_pengurus.pdf',
-                  fileUrl: '/uploads/dokumen/sample_dokumen.pdf',
-                  originalSizeFormatted: '2.0 MB',
-                  compressedSizeFormatted: '480 KB',
-                  ratio: '76%',
-                  tanggalUnggah: '15 Okt 2022, 12:35',
-                  inDatabase: true,
-                },
-                permohonan: {
-                  namaDokumen: 'Surat Permohonan Pendaftaran',
-                  namaFile: 'surat_permohonan_resmi.pdf',
-                  fileUrl: '/uploads/dokumen/sample_dokumen.pdf',
-                  originalSizeFormatted: '1.2 MB',
-                  compressedSizeFormatted: '310 KB',
-                  ratio: '74%',
-                  tanggalUnggah: '15 Okt 2022, 12:36',
-                  inDatabase: true,
-                },
-                domisili: {
-                  namaDokumen: 'Surat Keterangan Domisili',
-                  namaFile: 'surat_domisili_kelurahan.pdf',
-                  fileUrl: '/uploads/dokumen/sample_dokumen.pdf',
-                  originalSizeFormatted: '1.6 MB',
-                  compressedSizeFormatted: '390 KB',
-                  ratio: '75%',
-                  tanggalUnggah: '15 Okt 2022, 12:37',
-                  inDatabase: true,
-                },
-                formulir: {
-                  namaDokumen: 'Scan Formulir',
-                  namaFile: 'scan_formulir_isian.pdf',
-                  fileUrl: '/uploads/dokumen/sample_dokumen.pdf',
-                  originalSizeFormatted: '2.8 MB',
-                  compressedSizeFormatted: '620 KB',
-                  ratio: '78%',
-                  tanggalUnggah: '15 Okt 2022, 12:38',
-                  inDatabase: true,
-                },
-              });
+              setDocDetails((prev) => ({ ...docMap, ...prev }));
+              setUploadedDocs((prev) => ({ ...upDocs, ...prev }));
+              setUploadedSurat((prev) => ({ ...upSurat, ...prev }));
             }
           })
-          .catch((err) => console.error('Error fetching admin docs:', err));
+          .catch(() => {});
       }
 
-      // Ambil data anggota & pengurus ormas dari database MySQL
+      // Ambil anggota tambahan dari API jika ada
       if (sub.namaOrmas) {
         fetch(`/api/pengurus?namaOrmas=${encodeURIComponent(sub.namaOrmas)}`)
           .then((res) => res.json())
@@ -391,24 +269,28 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
               if (ben && ben.nama) setBendaharaNama(ben.nama);
             }
           })
-          .catch((err) => console.error('Error loading members in admin:', err));
+          .catch(() => {});
       }
     };
 
-    const cachedSub = getSubmissionById(id);
-    if (cachedSub) {
-      applySubmission(cachedSub);
-      setIsLoading(false);
-    } else {
-      syncSubmissionsFromApi()
-        .then((list) => {
-          const found = list.find((s) => s.id === id || s.nomorRegistrasi === id);
-          if (found) applySubmission(found);
-        })
-        .finally(() => {
-          if (isMounted) setIsLoading(false);
-        });
-    }
+    const loadCurrent = () => {
+      const cachedSub = getSubmissionById(id);
+      if (cachedSub) {
+        applySubmission(cachedSub);
+        setIsLoading(false);
+      } else {
+        syncSubmissionsFromApi()
+          .then((list) => {
+            const found = list.find((s) => s.id === id || s.nomorRegistrasi === id);
+            if (found) applySubmission(found);
+          })
+          .finally(() => {
+            if (isMounted) setIsLoading(false);
+          });
+      }
+    };
+
+    loadCurrent();
 
     return () => {
       isMounted = false;
@@ -478,6 +360,39 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
       showToast(`Mengompresi ${title}...`);
 
       const compResult = await compressDocument(rawFile);
+      let fileUrl = '/uploads/dokumen/sample_dokumen.pdf';
+      if (compResult.file.size <= 120 * 1024) {
+        try {
+          fileUrl = await new Promise<string>((resolve) => {
+            const reader = new FileReader();
+            reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : '/uploads/dokumen/sample_dokumen.pdf');
+            reader.onerror = () => resolve('/uploads/dokumen/sample_dokumen.pdf');
+            reader.readAsDataURL(compResult.file);
+          });
+        } catch {
+          // fallback
+        }
+      }
+
+      const nowStr = new Date().toLocaleDateString('id-ID', {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+
+      const nextDocDetail: UploadedDocDetail = {
+        id: `DOC-${Date.now().toString().slice(-6)}`,
+        namaDokumen: title,
+        namaFile: compResult.file.name,
+        fileUrl,
+        originalSizeFormatted: compResult.originalSizeFormatted,
+        compressedSizeFormatted: compResult.compressedSizeFormatted,
+        ratio: `${compResult.ratio}%`,
+        tanggalUnggah: nowStr,
+        inDatabase: true,
+      };
 
       const formData = new FormData();
       formData.append('file', compResult.file);
@@ -487,40 +402,29 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
       formData.append('actorName', 'Verifikator Kesbangpol Mimika');
       formData.append('pengajuanId', id);
 
-      const res = await fetch('/api/dokumen/upload', {
-        method: 'POST',
-        body: formData,
-      });
-
+      const res = await fetch('/api/dokumen/upload', { method: 'POST', body: formData });
       const resJson = await res.json();
 
       if (resJson.success) {
-        if (isSurat) {
-          setUploadedSurat((prev) => ({ ...prev, [docId]: true }));
-        } else {
-          setUploadedDocs((prev) => ({ ...prev, [docId]: true }));
-        }
+        const finalDocDetail: UploadedDocDetail = {
+          ...nextDocDetail,
+          id: resJson.data?.id || nextDocDetail.id,
+          namaFile: resJson.data?.namaFile || nextDocDetail.namaFile,
+          fileUrl: resJson.data?.fileUrl || nextDocDetail.fileUrl,
+        };
 
-        setDocDetails((prev) => ({
-          ...prev,
-          [docId]: {
-            id: resJson.data.id,
-            namaDokumen: title,
-            namaFile: compResult.file.name,
-            fileUrl: resJson.data.fileUrl,
-            originalSizeFormatted: compResult.originalSizeFormatted,
-            compressedSizeFormatted: compResult.compressedSizeFormatted,
-            ratio: `${compResult.ratio}%`,
-            tanggalUnggah: resJson.data.tanggalUnggah,
-            inDatabase: true,
-          },
-        }));
+        if (isSurat) setUploadedSurat((prev) => ({ ...prev, [docId]: true }));
+        else setUploadedDocs((prev) => ({ ...prev, [docId]: true }));
+        setDocDetails((prev) => ({ ...prev, [docId]: finalDocDetail }));
 
-        if (resJson.activityLog) {
-          setLogs((prev) => [resJson.activityLog, ...prev]);
-        }
+        const newLog: LogItem = {
+          timestamp: `${new Date().toLocaleDateString('id-ID', { day: '2-digit', month: '2-digit', year: 'numeric' }).replace(/\//g, '-')} ${new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}`,
+          aktivitas: `Unggah Dokumen ${title}`,
+          pesan: `Verifikator mengunggah "${finalDocDetail.namaFile}"`,
+          oleh: 'Verifikator Kesbangpol Mimika',
+        };
+        setLogs((prev) => [newLog, ...prev]);
 
-        // Kirim notifikasi resmi bahwa berkas diverifikasi/diunggah
         if (isSurat) {
           createNotification({
             title: `Dokumen Resmi Terbit: ${title}`,
@@ -534,9 +438,9 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
           });
         }
 
-        showToast(`✓ ${title} berhasil dikompresi (${compResult.ratio}%) & disimpan ke database!`);
+        showToast(`${title} berhasil dikompresi (${compResult.ratio}%) & disimpan.`);
       } else {
-        showToast(`Gagal: ${resJson.message || 'Error server'}`);
+        showToast(`Gagal mengunggah: ${resJson.error || 'Kesalahan server'}`);
       }
     } catch (err: any) {
       console.error('Error uploading file:', err);
@@ -551,8 +455,8 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
     if (!confirm(`Apakah Anda yakin ingin menghapus berkas "${title}" dari pengajuan ini?`)) {
       return;
     }
+
     try {
-      showToast(`Menghapus berkas ${title}...`);
       const res = await fetch('/api/dokumen', {
         method: 'DELETE',
         headers: { 'Content-Type': 'application/json' },
@@ -563,30 +467,22 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
           pengajuanId: id,
         }),
       });
-
-      const resJson = await res.json();
-      if (resJson.success) {
-        if (isSurat) {
-          setUploadedSurat((prev) => ({ ...prev, [docId]: false }));
-        } else {
-          setUploadedDocs((prev) => ({ ...prev, [docId]: false }));
-        }
+      const json = await res.json();
+      if (json.success) {
+        if (isSurat) setUploadedSurat((prev) => ({ ...prev, [docId]: false }));
+        else setUploadedDocs((prev) => ({ ...prev, [docId]: false }));
         setDocDetails((prev) => {
-          const updated = { ...prev };
-          delete updated[docId];
-          return updated;
+          const next = { ...prev };
+          delete next[docId];
+          return next;
         });
-
-        if (resJson.activityLog) {
-          setLogs((prev) => [resJson.activityLog, ...prev]);
-        }
-        showToast(`✓ Berkas "${title}" berhasil dihapus oleh Verifikator`);
+        showToast(`Berkas "${title}" berhasil dihapus.`);
       } else {
-        showToast(`Gagal: ${resJson.message || 'Error server saat menghapus'}`);
+        showToast(`Gagal menghapus berkas: ${json.error || 'Kesalahan server'}`);
       }
     } catch (err) {
-      console.error('Error admin deleting document:', err);
-      showToast('Terjadi kesalahan saat menghapus dokumen');
+      console.error('Error deleting document:', err);
+      showToast('Terjadi kesalahan jaringan saat menghapus berkas.');
     }
   };
 
@@ -640,7 +536,7 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
   const handleSaveMetadata = async (e: React.FormEvent) => {
     e.preventDefault();
     try {
-      await fetch('/api/ormas', {
+      const res = await fetch('/api/ormas', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -653,10 +549,16 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
           telepon: metadata.telepon,
         }),
       });
+      const json = await res.json();
+      if (json.success) {
+        showToast('Metadata organisasi berhasil diperbarui!');
+      } else {
+        showToast(`Gagal menyimpan metadata: ${json.error || 'Kesalahan server'}`);
+      }
     } catch (err) {
-      console.warn('Gagal sinkron metadata ke API:', err);
+      console.error('Error saving metadata:', err);
+      showToast('Terjadi kesalahan jaringan saat menyimpan metadata.');
     }
-    showToast('Metadata organisasi berhasil diperbarui!');
   };
 
   const [newMember, setNewMember] = useState({
@@ -682,42 +584,39 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
     if (!newMember.nama.trim()) return;
 
     try {
-      showToast('Menyimpan data anggota ke database...');
-      const payload = {
-        namaOrmas: metadata.namaOrmas,
-        nama: newMember.nama.trim(),
-        nik: newMember.nik.trim(),
-        jabatan: newMember.jabatan || 'Anggota',
-        telepon: newMember.nomorHp || '-',
-        email: pendaftarEmail || '',
-        alamat: newMember.alamatDomisili || '-',
-        jk: newMember.jk,
-        tempatLahir: newMember.tempatLahir,
-        tanggalLahir: newMember.tanggalLahir,
-        golDarah: newMember.golDarah,
-        pekerjaan: newMember.pekerjaan,
-        actorName: 'Verifikator Kesbangpol Mimika',
-      };
-
       const res = await fetch('/api/pengurus', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          namaOrmas: metadata.namaOrmas,
+          nama: newMember.nama.trim(),
+          nik: newMember.nik.trim(),
+          jabatan: newMember.jabatan || 'Anggota',
+          telepon: newMember.nomorHp || '-',
+          email: pendaftarEmail || '',
+          alamat: newMember.alamatDomisili || '-',
+          jk: newMember.jk,
+          tempatLahir: newMember.tempatLahir,
+          tanggalLahir: newMember.tanggalLahir || '-',
+          golDarah: newMember.golDarah,
+          pekerjaan: newMember.pekerjaan,
+          actorName: 'Verifikator Kesbangpol Mimika',
+        }),
       });
       const json = await res.json();
-      if (json.success && json.data) {
+      if (json.success) {
         const mObj: MemberItem = {
-          id: json.data.id,
-          nama: json.data.nama,
-          nik: json.data.nik,
-          jk: json.data.jk || 'Laki-laki',
-          tempatLahir: json.data.tempatLahir || '',
-          tanggalLahir: json.data.tanggalLahir || '-',
-          alamatDomisili: json.data.alamat || '',
-          golDarah: json.data.golDarah || 'A',
-          nomorHp: json.data.telepon || '',
-          pekerjaan: json.data.pekerjaan || '',
-          jabatan: json.data.jabatan || 'Anggota',
+          id: json.data?.id || `MBR-${Date.now().toString().slice(-6)}`,
+          nama: newMember.nama.trim(),
+          nik: newMember.nik.trim(),
+          jk: newMember.jk,
+          tempatLahir: newMember.tempatLahir,
+          tanggalLahir: newMember.tanggalLahir || '-',
+          alamatDomisili: newMember.alamatDomisili || '-',
+          golDarah: newMember.golDarah,
+          nomorHp: newMember.nomorHp || '-',
+          pekerjaan: newMember.pekerjaan,
+          jabatan: newMember.jabatan || 'Anggota',
         };
         setMembers((prev) => [...prev, mObj]);
         setNewMember({
@@ -732,13 +631,13 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
           pekerjaan: '',
           jabatan: 'Anggota',
         });
-        showToast('✓ Data anggota baru berhasil disimpan ke database!');
+        showToast('Data anggota baru berhasil disimpan!');
       } else {
-        showToast(`Gagal: ${json.message || 'Error server'}`);
+        showToast(`Gagal menambah anggota: ${json.error || 'Kesalahan server'}`);
       }
     } catch (err) {
-      console.error('Error adding member in admin:', err);
-      showToast('Gagal menyimpan anggota ke database');
+      console.error('Error adding member:', err);
+      showToast('Terjadi kesalahan jaringan saat menambah anggota.');
     }
   };
 
@@ -760,13 +659,13 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
       const json = await res.json();
       if (json.success) {
         setMembers((prev) => prev.filter((m) => m.id !== memberId));
-        showToast(`✓ Anggota "${target?.nama}" berhasil dihapus dari database!`);
+        showToast(`Anggota "${target?.nama}" berhasil dihapus.`);
       } else {
-        showToast(`Gagal: ${json.message || 'Error server'}`);
+        showToast(`Gagal menghapus anggota: ${json.error || 'Kesalahan server'}`);
       }
     } catch (err) {
-      console.error('Error deleting member in admin:', err);
-      showToast('Gagal menghapus anggota dari database');
+      console.error('Error deleting member:', err);
+      showToast('Terjadi kesalahan jaringan saat menghapus anggota.');
     }
   };
 
@@ -1167,8 +1066,8 @@ export default function TinjauPengajuanPage({ params }: { params: Promise<{ id: 
                 onClick={() =>
                   showToast(
                     currentCompleteness === 100
-                      ? '✅ Kelengkapan Data 100%! Seluruh dokumen & identitas telah lengkap.'
-                      : `📋 Kelengkapan Data ${currentCompleteness}%: (${completeness.completed} dari ${completeness.total} item berkas/identitas terisi)`
+                      ? 'Kelengkapan Data 100%: Seluruh dokumen & identitas telah lengkap.'
+                      : `Kelengkapan Data ${currentCompleteness}%: (${completeness.completed} dari ${completeness.total} item berkas/identitas terisi)`
                   )
                 }
                 className="px-5 py-2 text-xs font-bold text-white bg-blue-600 hover:bg-blue-500 rounded-xl shadow-sm transition-all"

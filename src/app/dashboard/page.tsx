@@ -240,7 +240,7 @@ export default function DashboardBerandaPage() {
                 <th className="py-3 px-4 font-medium">No. ID</th>
                 <th className="py-3 px-4 font-medium">Nama Ormas</th>
                 <th className="py-3 px-4 font-medium">Jenis</th>
-                <th className="py-3 px-4 font-medium">Ketua Umum</th>
+                <th className="py-3 px-4 font-medium">Progres Berkas</th>
                 <th className="py-3 px-4 font-medium">Tgl Pengajuan</th>
                 <th className="py-3 px-4 font-medium">Status</th>
                 <th className="py-3 px-4 text-right font-medium">Aksi</th>
@@ -248,7 +248,11 @@ export default function DashboardBerandaPage() {
             </thead>
             <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
               {filteredSubmissions.length > 0 ? (
-                filteredSubmissions.map((item) => (
+                filteredSubmissions.map((item) => {
+                  const pct = item.kelengkapanPersen ?? 0;
+                  const docs = item.totalDokumen ?? 0;
+                  const anggota = item.totalAnggota ?? 0;
+                  return (
                   <tr key={item.id} className="hover:bg-slate-50/60 dark:hover:bg-slate-800/30 transition-colors">
                     <td className="py-3.5 px-4 font-mono text-slate-600 dark:text-slate-400">
                       {item.id}
@@ -264,12 +268,26 @@ export default function DashboardBerandaPage() {
                           </span>
                         )}
                       </div>
+                      <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
+                        Ketua: {item.ketuaUmum}
+                      </p>
                     </td>
                     <td className="py-3.5 px-4 text-slate-600 dark:text-slate-400">
                       {item.jenisOrmas}
                     </td>
-                    <td className="py-3.5 px-4 text-slate-700 dark:text-slate-300">
-                      {item.ketuaUmum}
+                    <td className="py-3.5 px-4 min-w-[150px]">
+                      <div className="flex items-center justify-between text-[11px] mb-1">
+                        <span className="font-semibold text-slate-700 dark:text-slate-200 tabular-nums">{pct}%</span>
+                        <span className="text-slate-400 dark:text-slate-500 tabular-nums">{docs}/8 Dok &bull; {anggota} Angg</span>
+                      </div>
+                      <div className="w-full h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-300 ${
+                            pct >= 80 ? 'bg-emerald-500' : pct >= 40 ? 'bg-amber-500' : 'bg-blue-600'
+                          }`}
+                          style={{ width: `${pct}%` }}
+                        />
+                      </div>
                     </td>
                     <td className="py-3.5 px-4 text-slate-500 dark:text-slate-400">
                       {item.tanggalPengajuan}
@@ -289,7 +307,8 @@ export default function DashboardBerandaPage() {
                       </Link>
                     </td>
                   </tr>
-                ))
+                  );
+                })
               ) : (
                 <tr>
                   <td colSpan={7} className="py-12 text-center">

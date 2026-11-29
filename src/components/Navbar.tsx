@@ -105,14 +105,14 @@ export default function Navbar() {
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2">
-              <span className={`text-[10px] sm:text-xs font-black uppercase tracking-wider px-2 py-0.5 rounded shrink-0 ${isScrolled ? "bg-blue-100 text-blue-900" : "bg-slate-900 text-amber-300 border border-slate-800"}`}>
+              <span className={`text-[10px] sm:text-[11px] font-semibold uppercase tracking-[0.04em] px-2 py-0.5 rounded-md shrink-0 ${isScrolled ? "bg-blue-50 text-blue-900" : "bg-white/10 text-amber-300 border border-white/10"}`}>
                 SI-ORMAS
               </span>
-              <span className={`hidden sm:inline text-[11px] sm:text-xs font-bold tracking-widest uppercase truncate ${isScrolled ? "text-slate-500" : "text-amber-200/90"}`}>
-                MENO SODAK KANDA
+              <span className={`hidden sm:inline text-[11px] font-medium tracking-[0.06em] uppercase truncate ${isScrolled ? "text-[#6E6E73]" : "text-amber-200/85"}`}>
+                Meno Sodak Kanda
               </span>
             </div>
-            <h1 className={`text-xs sm:text-sm lg:text-base font-bold leading-tight transition-colors font-heading truncate mt-0.5 ${isScrolled ? "text-slate-900" : "text-white"}`}>
+            <h1 className={`text-xs sm:text-sm font-semibold tracking-[-0.015em] leading-tight transition-colors font-heading truncate mt-0.5 ${isScrolled ? "text-[#1D1D1F]" : "text-white"}`}>
               Bakesbangpol Kab. Mimika
             </h1>
           </div>
@@ -130,19 +130,19 @@ export default function Navbar() {
             <a
               key={link.id}
               href={`#${link.id}`}
-              className={`relative whitespace-nowrap text-sm lg:text-[15px] font-semibold tracking-normal transition-colors py-1.5 ${activeSection === link.id
+              className={`relative whitespace-nowrap text-[13px] tracking-[-0.008em] transition-colors py-1.5 ${activeSection === link.id
                 ? isScrolled
-                  ? "text-blue-900 font-bold"
-                  : "text-amber-300 font-bold"
+                  ? "text-[#1D1D1F] font-semibold"
+                  : "text-amber-300 font-semibold"
                 : isScrolled
-                  ? "text-slate-600 hover:text-blue-900"
-                  : "text-slate-200 hover:text-white"
+                  ? "text-[#6E6E73] hover:text-[#1D1D1F] font-medium"
+                  : "text-slate-200 hover:text-white font-medium"
                 }`}
             >
               {link.label}
               {activeSection === link.id && (
                 <span
-                  className={`absolute bottom-0 left-0 right-0 h-0.5 rounded-full ${isScrolled ? "bg-blue-800" : "bg-amber-300"
+                  className={`absolute bottom-0 left-0 right-0 h-0.5 rounded-full ${isScrolled ? "bg-[#0071E3]" : "bg-amber-300"
                     }`}
                 />
               )}
@@ -154,9 +154,9 @@ export default function Navbar() {
         <div className="hidden lg:flex items-center gap-3 shrink-0">
           <a
             href="#alur-syarat"
-            className={`whitespace-nowrap text-sm font-semibold px-3.5 py-2 rounded-lg transition-colors ${isScrolled
-              ? "text-slate-700 hover:text-blue-900 hover:bg-slate-100"
-              : "text-white hover:bg-white/10"
+            className={`whitespace-nowrap text-[13px] font-medium tracking-[-0.008em] px-3.5 py-2 rounded-full transition-colors ${isScrolled
+              ? "text-[#1D1D1F] hover:bg-black/[0.04]"
+              : "text-white/90 hover:bg-white/10"
               }`}
           >
             Cek Syarat
@@ -165,13 +165,13 @@ export default function Navbar() {
             <Link
               href={dashboardHref}
               title={`Masuk ke Dashboard (${currentUser?.role === 'superadmin' || currentUser?.role === 'verifikator' ? 'Admin Kesbangpol' : 'Ormas'})`}
-              className={`whitespace-nowrap inline-flex items-center gap-2 text-sm font-bold text-white px-5 py-2.5 rounded-lg transition-colors active:scale-98 shadow-sm ${
+              className={`whitespace-nowrap inline-flex items-center gap-2 text-[13px] font-medium tracking-[-0.008em] text-white px-5 py-2 rounded-full transition-colors active:scale-98 ${
                 isScrolled
-                  ? "bg-blue-900 hover:bg-blue-800"
-                  : "bg-blue-600 hover:bg-blue-700"
+                  ? "bg-[#0071E3] hover:bg-[#0077ED]"
+                  : "bg-blue-600 hover:bg-blue-500"
               }`}
             >
-              <svg className="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-white/90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
               </svg>
               <span>Dashboard</span>
@@ -179,13 +179,13 @@ export default function Navbar() {
           ) : (
             <Link
               href="/login"
-              className={`whitespace-nowrap inline-flex items-center gap-2 text-sm font-bold text-white px-5 py-2.5 rounded-lg transition-colors active:scale-98 ${
+              className={`whitespace-nowrap inline-flex items-center gap-2 text-[13px] font-medium tracking-[-0.008em] text-white px-5 py-2 rounded-full transition-colors active:scale-98 ${
                 isScrolled
-                  ? "bg-blue-900 hover:bg-blue-800"
-                  : "bg-blue-600 hover:bg-blue-700"
+                  ? "bg-[#0071E3] hover:bg-[#0077ED]"
+                  : "bg-blue-600 hover:bg-blue-500"
               }`}
             >
-              <svg className="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <svg className="w-4 h-4 text-white/90" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 16l-4-4m0 0l4-4m-4 4h14m-5 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h7a3 3 0 013 3v1" />
               </svg>
               <span>Portal Login</span>

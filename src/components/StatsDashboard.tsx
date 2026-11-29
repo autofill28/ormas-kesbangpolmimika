@@ -1,8 +1,6 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import RevealOnScroll from "@/components/animations/RevealOnScroll";
-import CountUpNumber from "@/components/animations/CountUpNumber";
 
 interface StatsDashboardProps {
   initialStats?: {
@@ -15,9 +13,9 @@ interface StatsDashboardProps {
 export default function StatsDashboard({ initialStats }: StatsDashboardProps) {
   const [stats, setStats] = useState(
     initialStats || {
-      total: 16,
-      proses: 5,
-      resmi: 11,
+      total: 0,
+      proses: 0,
+      resmi: 0,
     }
   );
 
@@ -33,7 +31,7 @@ export default function StatsDashboard({ initialStats }: StatsDashboardProps) {
       try {
         const res = await fetch("/api/ormas", { cache: "no-store" });
         const json = await res.json();
-        if (isMounted && json.success && Array.isArray(json.data) && json.data.length > 0) {
+        if (isMounted && json.success && Array.isArray(json.data)) {
           const total = json.data.length;
           const resmi = json.data.filter(
             (item: any) => item.status === "Resmi" || item.statusSk === "Aktif"
@@ -52,91 +50,115 @@ export default function StatsDashboard({ initialStats }: StatsDashboardProps) {
     };
   }, []);
 
+  const safeTotal = stats.total > 0 ? stats.total : 1;
+  const resmiPct = stats.total > 0 ? Math.round((stats.resmi / safeTotal) * 100) : 0;
+  const prosesPct = stats.total > 0 ? Math.round((stats.proses / safeTotal) * 100) : 0;
+
   return (
-    <section id="statistik" className="py-20 bg-white border-b border-slate-200/80">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <RevealOnScroll animation="fade-up" duration={500}>
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12 gap-6">
-            <div>
-              <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold text-slate-900 font-heading tracking-tight">
-                Statistik Organisasi Kemasyarakatan
-              </h2>
-            </div>
-            <p className="text-sm sm:text-base text-slate-600 max-w-md leading-relaxed">
-              Data terintegrasi secara langsung dan real-time dari basis data pelayanan Badan Kesatuan Bangsa dan Politik Kabupaten Mimika.
+    <section id="statistik" className="py-16 sm:py-20 bg-white border-b border-black/[0.06]">
+      <div className="max-w-[1060px] mx-auto px-4 sm:px-6">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8 sm:mb-10">
+          <div>
+            <p className="text-[12px] font-medium text-[#0071E3] tracking-[0.01em] mb-1.5">
+              Data Terintegrasi
             </p>
+            <h2 className="text-[28px] sm:text-[34px] font-semibold text-[#1D1D1F] tracking-[-0.032em] leading-[1.12] font-heading">
+              Ringkasan Organisasi.
+            </h2>
           </div>
-        </RevealOnScroll>
+          <p className="text-[14px] sm:text-[15px] text-[#6E6E73] tracking-[-0.01em]">
+            Rekapitulasi langsung basis data Bakesbangpol Mimika.
+          </p>
+        </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-8">
-          {/* Card 1: Total Organisasi */}
-          <RevealOnScroll animation="fade-up" delay={80} duration={600}>
-            <div className="group bg-slate-50 hover:bg-white p-7 sm:p-8 rounded-2xl border border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-md transition-all duration-200 h-full flex flex-col justify-between">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-bold uppercase tracking-wider text-slate-600">Jumlah Organisasi</p>
-                  <p className="text-5xl sm:text-6xl font-black text-slate-900 mt-3 font-heading group-hover:text-blue-900 transition-colors">
-                    <CountUpNumber end={stats.total} />
-                  </p>
-                </div>
-                <div className="w-16 h-16 rounded-xl bg-blue-100 text-blue-900 flex items-center justify-center transition-colors duration-200 shrink-0">
-                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
-                  </svg>
-                </div>
-              </div>
-              <div className="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between text-sm text-slate-600">
-                <span>Total akumulasi terdaftar</span>
-                <span className="font-bold text-blue-900">Semua Kategori</span>
-              </div>
+        {/* 3 Lightweight Apple Bento Cards */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
+          {/* Card 1: Total */}
+          <div className="bg-[#F5F5F7] hover:bg-[#EFEFF2] rounded-[22px] p-6 sm:p-7 transition-colors duration-150 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[13px] font-medium text-[#6E6E73]">Total Organisasi</span>
+              <span className="w-7 h-7 rounded-full bg-[#0071E3]/10 text-[#0071E3] flex items-center justify-center shrink-0">
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+                </svg>
+              </span>
             </div>
-          </RevealOnScroll>
 
-          {/* Card 2: Jumlah Dalam Proses */}
-          <RevealOnScroll animation="fade-up" delay={180} duration={600}>
-            <div className="group bg-slate-50 hover:bg-white p-7 sm:p-8 rounded-2xl border border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-md transition-all duration-200 h-full flex flex-col justify-between">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-bold uppercase tracking-wider text-amber-800">Dalam Proses Verifikasi</p>
-                  <p className="text-5xl sm:text-6xl font-black text-amber-600 mt-3 font-heading">
-                    <CountUpNumber end={stats.proses} />
-                  </p>
-                </div>
-                <div className="w-16 h-16 rounded-xl bg-amber-100 text-amber-800 flex items-center justify-center transition-colors duration-200 shrink-0">
-                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-                  </svg>
-                </div>
-              </div>
-              <div className="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between text-sm text-slate-600">
-                <span>Sedang tahap validasi berkas</span>
-                <span className="font-bold text-amber-800">Proses Berkas</span>
-              </div>
+            <div className="mt-5 flex items-baseline gap-2">
+              <span className="text-[44px] sm:text-[50px] font-semibold text-[#1D1D1F] tracking-[-0.04em] leading-none tabular-nums font-heading">
+                {stats.total}
+              </span>
+              <span className="text-[12px] font-medium text-[#86868B]">terdaftar</span>
             </div>
-          </RevealOnScroll>
 
-          {/* Card 3: Jumlah Resmi / Terverifikasi */}
-          <RevealOnScroll animation="fade-up" delay={280} duration={600} className="sm:col-span-2 lg:col-span-1">
-            <div className="group bg-slate-50 hover:bg-white p-7 sm:p-8 rounded-2xl border border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-md transition-all duration-200 h-full flex flex-col justify-between">
-              <div className="flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-bold uppercase tracking-wider text-emerald-800">Organisasi Resmi Aktif</p>
-                  <p className="text-5xl sm:text-6xl font-black text-emerald-600 mt-3 font-heading">
-                    <CountUpNumber end={stats.resmi} />
-                  </p>
-                </div>
-                <div className="w-16 h-16 rounded-xl bg-emerald-100 text-emerald-800 flex items-center justify-center transition-colors duration-200 shrink-0">
-                  <svg className="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-                  </svg>
-                </div>
+            <div className="mt-6">
+              <div className="h-1 w-full rounded-full bg-black/[0.06] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[#0071E3]"
+                  style={{ width: stats.total > 0 ? "100%" : "0%" }}
+                />
               </div>
-              <div className="mt-6 pt-4 border-t border-slate-200 flex items-center justify-between text-sm text-slate-600">
-                <span>Memiliki SKT / Berbadan Hukum</span>
-                <span className="font-bold text-emerald-800">Terverifikasi SKT</span>
-              </div>
+              <p className="text-[12px] text-[#6E6E73] mt-2.5">Semua kategori organisasi</p>
             </div>
-          </RevealOnScroll>
+          </div>
+
+          {/* Card 2: Dalam Proses */}
+          <div className="bg-[#F5F5F7] hover:bg-[#EFEFF2] rounded-[22px] p-6 sm:p-7 transition-colors duration-150 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[13px] font-medium text-[#6E6E73]">Dalam Verifikasi</span>
+              <span className="w-7 h-7 rounded-full bg-[#FF9F0A]/15 text-[#9A5B00] flex items-center justify-center shrink-0">
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </span>
+            </div>
+
+            <div className="mt-5 flex items-baseline gap-2">
+              <span className="text-[44px] sm:text-[50px] font-semibold text-[#1D1D1F] tracking-[-0.04em] leading-none tabular-nums font-heading">
+                {stats.proses}
+              </span>
+              <span className="text-[12px] font-medium text-[#9A5B00] tabular-nums">{prosesPct}%</span>
+            </div>
+
+            <div className="mt-6">
+              <div className="h-1 w-full rounded-full bg-black/[0.06] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[#FF9F0A]"
+                  style={{ width: `${prosesPct}%` }}
+                />
+              </div>
+              <p className="text-[12px] text-[#6E6E73] mt-2.5">Validasi berkas &amp; lapangan</p>
+            </div>
+          </div>
+
+          {/* Card 3: Resmi Aktif */}
+          <div className="bg-[#F5F5F7] hover:bg-[#EFEFF2] rounded-[22px] p-6 sm:p-7 transition-colors duration-150 flex flex-col justify-between">
+            <div className="flex items-center justify-between gap-3">
+              <span className="text-[13px] font-medium text-[#6E6E73]">Resmi Terdaftar</span>
+              <span className="w-7 h-7 rounded-full bg-[#34C759]/15 text-[#1B7A34] flex items-center justify-center shrink-0">
+                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+                </svg>
+              </span>
+            </div>
+
+            <div className="mt-5 flex items-baseline gap-2">
+              <span className="text-[44px] sm:text-[50px] font-semibold text-[#1D1D1F] tracking-[-0.04em] leading-none tabular-nums font-heading">
+                {stats.resmi}
+              </span>
+              <span className="text-[12px] font-medium text-[#1B7A34] tabular-nums">{resmiPct}%</span>
+            </div>
+
+            <div className="mt-6">
+              <div className="h-1 w-full rounded-full bg-black/[0.06] overflow-hidden">
+                <div
+                  className="h-full rounded-full bg-[#34C759]"
+                  style={{ width: `${resmiPct}%` }}
+                />
+              </div>
+              <p className="text-[12px] text-[#6E6E73] mt-2.5">Memiliki SKT aktif &amp; sah</p>
+            </div>
+          </div>
         </div>
       </div>
     </section>

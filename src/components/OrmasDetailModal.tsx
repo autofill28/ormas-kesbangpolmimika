@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useEffect } from "react";
+import { createPortal } from "react-dom";
 import { OrmasItem } from "@/types/ormas";
 import { printOrmasDetailPdf, exportToCsv } from "@/utils/exportUtils";
 
@@ -12,7 +13,6 @@ interface OrmasDetailModalProps {
 export default function OrmasDetailModal({ ormas, onClose }: OrmasDetailModalProps) {
   const [copied, setCopied] = useState(false);
 
-  // Close on Escape key press
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -29,7 +29,7 @@ export default function OrmasDetailModal({ ormas, onClose }: OrmasDetailModalPro
     };
   }, [ormas, onClose]);
 
-  if (!ormas) return null;
+  if (!ormas || typeof document === "undefined") return null;
 
   const handleCopyNoSkt = () => {
     if (navigator.clipboard) {
@@ -40,7 +40,6 @@ export default function OrmasDetailModal({ ormas, onClose }: OrmasDetailModalPro
   };
 
   const handlePrint = () => {
-    if (!ormas) return;
     printOrmasDetailPdf({
       namaOrmas: ormas.nama,
       singkatan: ormas.singkatan,
@@ -56,23 +55,22 @@ export default function OrmasDetailModal({ ormas, onClose }: OrmasDetailModalPro
   };
 
   const handleExportCsv = () => {
-    if (!ormas) return;
     const headers = [
-      'Nama Organisasi',
-      'Singkatan',
-      'Kategori/Jenis',
-      'Nomor SKT',
-      'Tanggal Terdaftar',
-      'Ketua Umum',
-      'Alamat',
-      'Distrik',
-      'Telepon',
-      'Status',
+      "Nama Organisasi",
+      "Singkatan",
+      "Kategori/Jenis",
+      "Nomor SKT",
+      "Tanggal Terdaftar",
+      "Ketua Umum",
+      "Alamat",
+      "Distrik",
+      "Telepon",
+      "Status",
     ];
     const rows = [
       [
         ormas.nama,
-        ormas.singkatan || '',
+        ormas.singkatan || "",
         ormas.kategori || ormas.jenis,
         ormas.noSkt,
         ormas.tanggalDaftar,
@@ -83,198 +81,174 @@ export default function OrmasDetailModal({ ormas, onClose }: OrmasDetailModalPro
         ormas.status,
       ],
     ];
-    const safeName = ormas.nama.replace(/[^a-zA-Z0-9_-]/g, '_');
+    const safeName = ormas.nama.replace(/[^a-zA-Z0-9_-]/g, "_");
     exportToCsv(`Profil_Ormas_${safeName}`, headers, rows);
   };
 
-  return (
+  return createPortal(
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-2 sm:p-4 md:p-6 overflow-y-auto modal-backdrop"
+      className="fixed inset-0 z-[100] flex items-center justify-center bg-black/45 p-3 sm:p-6 overflow-y-auto modal-backdrop"
       onClick={onClose}
     >
       <div
-        className="bg-white rounded-2xl sm:rounded-3xl max-w-2xl w-full p-4 sm:p-7 shadow-2xl border border-slate-200 relative my-auto max-h-[calc(100dvh-1rem)] sm:max-h-[calc(100dvh-2rem)] flex flex-col modal-card"
+        className="bg-white rounded-[26px] max-w-2xl w-full p-5 sm:p-8 shadow-xl border border-black/[0.06] relative my-auto max-h-[calc(100dvh-1.5rem)] sm:max-h-[calc(100dvh-3rem)] flex flex-col modal-card"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Close button */}
+        {/* Close Button */}
         <button
           onClick={onClose}
-          className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-500 hover:text-slate-900 transition-colors font-bold text-sm z-10"
+          className="absolute top-4 right-4 sm:top-6 sm:right-6 w-8 h-8 rounded-full bg-[#F5F5F7] hover:bg-[#E8E8ED] flex items-center justify-center text-[#6E6E73] hover:text-[#1D1D1F] transition-colors z-10 cursor-pointer"
           aria-label="Tutup modal"
         >
-          ✕
+          <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+          </svg>
         </button>
 
-        {/* Scrollable Modal Content */}
-        <div className="overflow-y-auto flex-1 pr-0.5 sm:pr-1 space-y-4 sm:space-y-6">
-          {/* Institution Watermark / Badge */}
-          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 pr-8">
-            <div className="flex items-center gap-2">
-              <div className="w-2.5 h-2.5 rounded-full bg-blue-700"></div>
-              <span className="text-xs font-extrabold uppercase tracking-wider text-slate-500">
-                BAKESBANGPOL KABUPATEN MIMIKA • PROVINSI PAPUA TENGAH
-              </span>
-            </div>
-            <span className="text-xs sm:text-sm font-mono text-slate-400 font-semibold">ID #{String(ormas.id).padStart(3, '0')}</span>
+        {/* Scrollable Content */}
+        <div className="overflow-y-auto flex-1 pr-0.5 sm:pr-1 space-y-5">
+          {/* Header Meta */}
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-black/[0.06] pb-3.5 pr-10">
+            <span className="text-[11px] font-medium uppercase tracking-[0.06em] text-[#86868B]">
+              Bakesbangpol Kabupaten Mimika · Papua Tengah
+            </span>
+            <span className="text-[12px] font-mono tabular-nums text-[#86868B]">
+              ID #{String(ormas.id).padStart(3, "0")}
+            </span>
           </div>
 
-          {/* Header Status & Type */}
-          <div className="flex flex-wrap items-center gap-2.5">
+          {/* Status & Classification Pills */}
+          <div className="flex flex-wrap items-center gap-2">
             {ormas.status === "Resmi" ? (
-              <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-emerald-800 bg-emerald-50 px-3 py-1 rounded-full border border-emerald-200">
-                <span className="w-2 h-2 rounded-full bg-emerald-600"></span>
-                RESMI TERDAFTAR
+              <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#1B7A34] bg-[#34C759]/12 px-3 py-1 rounded-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#34C759]" />
+                Resmi Terdaftar
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-800 bg-amber-50 px-3 py-1 rounded-full border border-amber-200">
-                <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
-                DALAM PROSES VERIFIKASI
+              <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-[#9A5B00] bg-[#FF9F0A]/14 px-3 py-1 rounded-full">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#FF9F0A]" />
+                Dalam Proses Verifikasi
               </span>
             )}
 
-            <span className="text-xs sm:text-sm font-bold text-blue-900 bg-blue-50 px-3 py-1 rounded-full border border-blue-100">
+            <span className="text-[12px] font-medium text-[#1D1D1F] bg-[#F5F5F7] px-3 py-1 rounded-full">
               {ormas.jenis}
             </span>
 
-            <span className="text-xs sm:text-sm font-semibold text-slate-600 bg-slate-100 px-3 py-1 rounded-full">
-              Kategori: {ormas.kategori}
+            <span className="text-[12px] font-normal text-[#6E6E73] bg-[#F5F5F7] px-3 py-1 rounded-full">
+              {ormas.kategori}
             </span>
           </div>
 
-          {/* Ormas Title & Subtitle */}
+          {/* Title */}
           <div>
-            <h3 className="text-xl sm:text-2xl font-black text-slate-900 leading-snug font-heading">
+            <h3 className="text-[22px] sm:text-[26px] font-semibold text-[#1D1D1F] leading-[1.2] tracking-[-0.025em] font-heading">
               {ormas.nama}
             </h3>
             {ormas.singkatan && (
-              <p className="text-sm font-bold text-blue-800 mt-1">
-                Singkatan Resmi: <span className="bg-blue-50 px-2 py-0.5 rounded border border-blue-200 font-mono">{ormas.singkatan}</span>
+              <p className="text-[14px] text-[#6E6E73] mt-1">
+                Singkatan Resmi:{" "}
+                <span className="font-mono font-medium text-[#1D1D1F]">{ormas.singkatan}</span>
               </p>
             )}
           </div>
 
-          {/* Detailed Information Grid */}
-          <div className="bg-slate-50/80 rounded-2xl p-4 sm:p-6 border border-slate-200 space-y-4 text-sm">
-            {/* SKT Card */}
-            <div className="bg-white p-3.5 sm:p-4 rounded-xl border border-slate-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
+          {/* SKT Card + Grouped Details Sheet */}
+          <div className="bg-[#F5F5F7] rounded-[20px] p-4 sm:p-5 space-y-4 text-[14px]">
+            <div className="bg-white p-4 rounded-[14px] border border-black/[0.05] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
+                <span className="text-[11px] font-medium uppercase tracking-[0.08em] text-[#86868B] block">
                   Nomor Surat Keterangan Terdaftar (SKT)
                 </span>
-                <span className="font-mono font-bold text-sm sm:text-base text-slate-900 mt-0.5 block select-all break-all">
+                <span className="font-mono font-semibold text-[15px] text-[#1D1D1F] mt-1 block select-all break-all">
                   {ormas.noSkt}
                 </span>
               </div>
               <button
                 onClick={handleCopyNoSkt}
-                className={`inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all shrink-0 cursor-pointer ${
+                className={`inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-[13px] font-medium transition-colors shrink-0 cursor-pointer ${
                   copied
-                    ? "bg-emerald-600 text-white shadow-xs"
-                    : "bg-slate-100 hover:bg-slate-200 text-slate-800"
+                    ? "bg-[#34C759] text-white"
+                    : "bg-[#F5F5F7] hover:bg-[#E8E8ED] text-[#1D1D1F]"
                 }`}
               >
-                {copied ? (
-                  <>
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-                    </svg>
-                    Tersalin!
-                  </>
-                ) : (
-                  <>
-                    <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
-                    </svg>
-                    Salin SKT
-                  </>
-                )}
+                {copied ? "Tersalin" : "Salin Nomor"}
               </button>
             </div>
 
-            {/* Key-Value Details */}
-            <div className="space-y-2.5">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 py-2 border-b border-slate-200/60">
-                <span className="font-bold text-slate-600">Ketua Umum / Penanggung Jawab:</span>
-                <span className="sm:col-span-2 font-bold text-slate-900 text-sm sm:text-base">{ormas.ketua}</span>
+            <div className="divide-y divide-black/[0.06]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 py-2.5">
+                <span className="text-[13px] text-[#6E6E73]">Ketua Umum</span>
+                <span className="sm:col-span-2 font-medium text-[#1D1D1F]">{ormas.ketua}</span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 py-2 border-b border-slate-200/60">
-                <span className="font-bold text-slate-600">Wilayah / Distrik:</span>
-                <span className="sm:col-span-2 font-semibold text-slate-800">Distrik {ormas.distrik}</span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 py-2.5">
+                <span className="text-[13px] text-[#6E6E73]">Wilayah / Distrik</span>
+                <span className="sm:col-span-2 text-[#1D1D1F]">Distrik {ormas.distrik}</span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 py-2 border-b border-slate-200/60">
-                <span className="font-bold text-slate-600">Alamat Sekretariat:</span>
-                <span className="sm:col-span-2 text-slate-800 leading-relaxed font-medium">{ormas.alamat}</span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 py-2.5">
+                <span className="text-[13px] text-[#6E6E73]">Alamat Sekretariat</span>
+                <span className="sm:col-span-2 text-[#1D1D1F] leading-relaxed">{ormas.alamat}</span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 py-2 border-b border-slate-200/60">
-                <span className="font-bold text-slate-600">Kontak Resmi:</span>
-                <span className="sm:col-span-2 text-slate-800 font-mono font-medium">
-                  {ormas.telepon ? (
-                    <a href={`tel:${ormas.telepon}`} className="text-blue-800 hover:underline font-bold">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 py-2.5">
+                <span className="text-[13px] text-[#6E6E73]">Kontak Resmi</span>
+                <span className="sm:col-span-2 font-mono text-[13px] text-[#1D1D1F]">
+                  {ormas.telepon && ormas.telepon !== "-" ? (
+                    <a href={`tel:${ormas.telepon}`} className="text-[#0071E3] hover:underline">
                       {ormas.telepon}
                     </a>
                   ) : (
-                    <span className="text-slate-400">-</span>
+                    <span className="text-[#86868B]">-</span>
                   )}
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 py-2 border-b border-slate-200/60">
-                <span className="font-bold text-slate-600">Tanggal Terdaftar:</span>
-                <span className="sm:col-span-2 text-slate-800 font-semibold">{ormas.tanggalDaftar}</span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 py-2.5">
+                <span className="text-[13px] text-[#6E6E73]">Tanggal Terdaftar</span>
+                <span className="sm:col-span-2 text-[#1D1D1F]">{ormas.tanggalDaftar}</span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 py-2">
-                <span className="font-bold text-slate-600">Masa Berlaku Izin:</span>
-                <span className="sm:col-span-2 text-slate-800">
-                  <strong className="text-slate-900">5 Tahun</strong> terhitung sejak tanggal penerbitan SKT
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-1 pt-2.5">
+                <span className="text-[13px] text-[#6E6E73]">Masa Berlaku</span>
+                <span className="sm:col-span-2 text-[#1D1D1F]">
+                  <strong className="font-semibold">5 Tahun</strong> sejak tanggal penerbitan SKT
                 </span>
               </div>
             </div>
           </div>
 
-          {/* Legal Regulatory Note */}
-          <div className="bg-amber-50/80 border border-amber-200 rounded-xl p-3.5 text-xs sm:text-sm text-amber-900 flex items-start gap-3">
-            <svg className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-            </svg>
-            <p className="leading-relaxed">
-              Data ini bersumber langsung dari register resmi Badan Kesatuan Bangsa dan Politik Kabupaten Mimika berdasarkan <strong>Undang-Undang No. 17 Tahun 2013</strong> dan <strong>Permendagri No. 57 Tahun 2017</strong>.
-            </p>
-          </div>
+          <p className="text-[12px] text-[#6E6E73] leading-relaxed px-1">
+            Data bersumber dari register resmi Badan Kesatuan Bangsa dan Politik Kabupaten Mimika sesuai{" "}
+            <span className="text-[#1D1D1F] font-medium">UU No. 17 Tahun 2013</span> dan{" "}
+            <span className="text-[#1D1D1F] font-medium">Permendagri No. 57 Tahun 2017</span>.
+          </p>
         </div>
 
-        {/* Modal Action Buttons */}
-        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-4 border-t border-slate-100 shrink-0 mt-4">
+        {/* Bottom Pill Buttons */}
+        <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2.5 pt-5 border-t border-black/[0.06] shrink-0 mt-5">
           <button
             onClick={handleExportCsv}
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors cursor-pointer w-full sm:w-auto"
-            title="Unduh profil ormas ke format CSV"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-[13px] font-medium text-[#1D1D1F] bg-[#F5F5F7] hover:bg-[#E8E8ED] transition-colors cursor-pointer"
           >
-            <svg className="w-4 h-4 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
-            Ekspor CSV
+            <span>Ekspor CSV</span>
           </button>
           <button
             onClick={handlePrint}
-            className="inline-flex items-center justify-center gap-2 px-4.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-blue-700 bg-blue-50 hover:bg-blue-100 border border-blue-200 transition-colors cursor-pointer w-full sm:w-auto"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full text-[13px] font-medium text-[#0071E3] bg-[#0071E3]/10 hover:bg-[#0071E3]/15 transition-colors cursor-pointer"
           >
-            <svg className="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
-            </svg>
-            Cetak Profil (PDF)
+            <span>Cetak Profil (PDF)</span>
           </button>
           <button
             onClick={onClose}
-            className="px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-slate-900 hover:bg-slate-800 transition-colors shadow-xs cursor-pointer w-full sm:w-auto text-center"
+            className="px-6 py-2.5 rounded-full text-[13px] font-medium text-white bg-[#1D1D1F] hover:bg-black transition-colors cursor-pointer text-center"
           >
             Tutup
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

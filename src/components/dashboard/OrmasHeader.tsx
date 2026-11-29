@@ -374,7 +374,7 @@ export default function OrmasHeader() {
               <p className="text-xs font-bold text-slate-900 dark:text-white leading-tight capitalize">{displayName}</p>
               <p className="text-[10px] text-slate-500 dark:text-slate-400 font-medium truncate max-w-[140px]">{displayRole}</p>
             </div>
-            <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white flex items-center justify-center font-bold text-xs shadow-xs ring-2 ring-slate-100 dark:ring-slate-800">
+            <div className="w-8 h-8 rounded-full bg-slate-900 dark:bg-blue-600 text-white flex items-center justify-center font-semibold text-xs">
               {displayInitials}
             </div>
           </button>

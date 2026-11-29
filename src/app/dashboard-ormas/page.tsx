@@ -79,6 +79,7 @@ interface SubmissionResponseItem {
   tanggalPengajuanRaw?: string;
   status?: string;
   totalDokumen?: number;
+  totalAnggota?: number;
   catatan?: string;
   petugasVerifikator?: string;
 }
@@ -203,64 +204,30 @@ export default function OrmasBerandaPage() {
       try {
         const stored = typeof window !== 'undefined' ? localStorage.getItem('kesbangpol_user') : null;
         const activeUser = stored ? JSON.parse(stored) : null;
-        if (activeUser) {
-          if (activeUser.ormasNama === 'Organisasi Baru' || activeUser.instansi === 'Organisasi Baru') {
-            activeUser.ormasNama = '';
-            activeUser.instansi = '';
-            localStorage.setItem('kesbangpol_user', JSON.stringify(activeUser));
-          }
-          if (isMounted) setCurrentUser(activeUser);
+        if (activeUser && isMounted) {
+          setCurrentUser(activeUser);
         }
 
         const emailToSearch = activeUser?.email;
         const userIdToSearch = activeUser?.id;
         let targetSubmission: SubmissionResponseItem | null = null;
 
-        // Cari strictly pengajuan milik user pengajuan yang sedang login
         if (emailToSearch || userIdToSearch) {
-          try {
-            const params = new URLSearchParams();
-            if (userIdToSearch) params.append('userId', userIdToSearch);
-            if (emailToSearch) params.append('email', emailToSearch);
+          const params = new URLSearchParams();
+          if (userIdToSearch) params.append('userId', userIdToSearch);
+          if (emailToSearch) params.append('email', emailToSearch);
 
-            const res = await fetch(`/api/pengajuan?${params.toString()}`, { cache: 'no-store' });
-            const json = await res.json();
-            if (json.success && Array.isArray(json.data) && json.data.length > 0) {
-              targetSubmission = json.data[0];
-            }
-          } catch {
-            // fallback
-          }
-        }
-
-        // Jika belum ada pengajuan, cek profil Ormas milik user ini sendiri
-        if (!targetSubmission && (emailToSearch || userIdToSearch)) {
-          try {
-            const oParams = new URLSearchParams();
-            if (userIdToSearch) oParams.append('userId', userIdToSearch);
-            if (emailToSearch) oParams.append('email', emailToSearch);
-
-            const oRes = await fetch(`/api/ormas?${oParams.toString()}`, { cache: 'no-store' });
-            const oJson = await oRes.json();
-            if (oJson.success && Array.isArray(oJson.data) && oJson.data.length > 0) {
-              const myOrmas = oJson.data[0];
-              if (activeUser && (!activeUser.ormasNama || activeUser.ormasNama === '')) {
-                activeUser.ormasNama = myOrmas.namaOrmas;
-                activeUser.singkatan = myOrmas.singkatan;
-                activeUser.jenisOrmas = myOrmas.jenisOrmas;
-                localStorage.setItem('kesbangpol_user', JSON.stringify(activeUser));
-                if (isMounted) setCurrentUser({ ...activeUser });
-              }
-            }
-          } catch {
-            // Abaikan error
+          const res = await fetch(`/api/pengajuan?${params.toString()}`, { cache: 'no-store' });
+          const json = await res.json();
+          if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+            targetSubmission = json.data[0];
           }
         }
 
         if (targetSubmission && isMounted) {
           const rawStatus = (targetSubmission.status || 'menunggu').toLowerCase();
           let formattedStatus = 'Menunggu Verifikasi';
-          let step = 2; // Tahap 2: Verifikasi Administrasi Berkas
+          let step = 2;
 
           if (rawStatus === 'disetujui' || rawStatus === 'resmi' || rawStatus === 'selesai' || rawStatus === 'aktif') {
             formattedStatus = 'Disetujui';
@@ -277,35 +244,49 @@ export default function OrmasBerandaPage() {
           } else if (rawStatus === 'ditangguhkan') {
             formattedStatus = 'Ditangguhkan';
             step = 2;
-          } else {
-            formattedStatus = 'Menunggu Verifikasi';
-            step = 2;
           }
 
-          // Hitung estimasi waktu penyelesaian yang sinkron
           const est = calculateEstimatedCompletion(
             targetSubmission.tanggalPengajuanRaw || targetSubmission.tanggalPengajuan,
             formattedStatus
           );
 
-          // Cek total dokumen terunggah
-          let docCount = targetSubmission.totalDokumen ?? 0;
-          if (docCount === 0 && targetSubmission.namaOrmas) {
+          const namaOrmasResolved = targetSubmission.namaOrmas || '';
+          let realDocCount = targetSubmission.totalDokumen ?? 0;
+          let realAnggotaCount = targetSubmission.totalAnggota ?? 0;
+
+          if (namaOrmasResolved) {
             try {
-              const dRes = await fetch(`/api/dokumen?namaOrmas=${encodeURIComponent(targetSubmission.namaOrmas)}`);
-              const dJson = await dRes.json();
-              if (dJson.success && Array.isArray(dJson.data)) {
-                docCount = dJson.data.length;
+              const docParams = new URLSearchParams({ namaOrmas: namaOrmasResolved });
+              if (targetSubmission.id) docParams.append('pengajuanId', String(targetSubmission.id));
+              const docRes = await fetch(`/api/dokumen?${docParams.toString()}`, { cache: 'no-store' });
+              const docJson = await docRes.json();
+              if (docJson.success && Array.isArray(docJson.data)) {
+                realDocCount = docJson.data.length;
               }
             } catch {
-              // fallback
+              // gunakan totalDokumen dari pengajuan jika fetch dokumen gagal
+            }
+
+            try {
+              const memParams = new URLSearchParams({ namaOrmas: namaOrmasResolved });
+              if (emailToSearch) memParams.append('userEmail', emailToSearch);
+              const memRes = await fetch(`/api/pengurus?${memParams.toString()}`, { cache: 'no-store' });
+              const memJson = await memRes.json();
+              if (memJson.success && Array.isArray(memJson.data)) {
+                realAnggotaCount = memJson.data.length;
+              }
+            } catch {
+              // abaikan jika endpoint pengurus belum siap
             }
           }
+
+          if (!isMounted) return;
 
           setSubmission({
             id: targetSubmission.id,
             ormasId: targetSubmission.ormasId,
-            namaOrmas: targetSubmission.namaOrmas || '',
+            namaOrmas: namaOrmasResolved,
             singkatan: targetSubmission.singkatan || '',
             jenisOrmas: targetSubmission.jenisOrmas || 'Organisasi Kemasyarakatan',
             nomorTiket: targetSubmission.nomorRegistrasi || targetSubmission.nomorTiket || targetSubmission.id || '-',
@@ -313,32 +294,18 @@ export default function OrmasBerandaPage() {
             tanggalPengajuanRaw: targetSubmission.tanggalPengajuanRaw,
             status: formattedStatus,
             stepNumber: step,
-            totalDokumen: docCount,
+            totalDokumen: realDocCount,
             catatan: targetSubmission.catatan,
             petugasVerifikator: targetSubmission.petugasVerifikator,
             estimasiTerbit: est.estimasiDate,
             estimasiHariLagi: est.estimasiText,
           });
-
-          // Ambil jumlah anggota & pengurus dari database
-          try {
-            const pRes = await fetch(
-              `/api/pengurus?namaOrmas=${encodeURIComponent(targetSubmission.namaOrmas || '')}&userEmail=${encodeURIComponent(activeUser?.email || '')}`
-            );
-            const pJson = await pRes.json();
-            if (pJson.success && Array.isArray(pJson.data) && isMounted) {
-              setTotalAnggota(pJson.data.length);
-            }
-          } catch {
-            // fallback
-          }
-
+          setTotalAnggota(realAnggotaCount);
           setHasSubmission(true);
           setIsLoading(false);
           return;
         }
 
-        // Jika user belum memiliki pengajuan di database:
         if (isMounted) {
           setSubmission({
             namaOrmas: activeUser?.ormasNama || '',
@@ -352,6 +319,7 @@ export default function OrmasBerandaPage() {
             estimasiTerbit: '± 5-7 Hari Kerja',
             estimasiHariLagi: 'Setelah Berkas Diajukan',
           });
+          setTotalAnggota(0);
           setHasSubmission(false);
           setIsLoading(false);
         }
@@ -384,12 +352,13 @@ export default function OrmasBerandaPage() {
       tanggalPengajuan: tglNow,
       status: 'Menunggu Verifikasi',
       stepNumber: 2,
-      totalDokumen: 8,
+      totalDokumen: 0,
       catatan: newSub.catatan,
       petugasVerifikator: 'Yance Murib, S.STP (Subbid Ormas)',
       estimasiTerbit: est.estimasiDate,
       estimasiHariLagi: est.estimasiText,
     });
+    setTotalAnggota(0);
     setHasSubmission(true);
 
     setSubmissionToast({
@@ -407,66 +376,60 @@ export default function OrmasBerandaPage() {
     return <OrmasDashboardLoading />;
   }
 
-  // Helper tampilan status badge warna besar
   const getStatusBadgeConfig = () => {
     const st = submission.status.toLowerCase();
     if (st.includes('disetujui') || st.includes('resmi') || st.includes('aktif')) {
       return {
-        bg: 'bg-emerald-50 text-emerald-800 border-emerald-300 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
+        bg: 'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800',
         dot: 'bg-emerald-500',
         text: 'SKT Telah Disetujui / Terbit',
-        icon: '✓',
       };
     }
     if (st.includes('proses') || st.includes('lapangan')) {
       return {
-        bg: 'bg-amber-50 text-amber-800 border-amber-300 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
-        dot: 'bg-amber-500 animate-pulse',
+        bg: 'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-950/60 dark:text-amber-300 dark:border-amber-800',
+        dot: 'bg-amber-500',
         text: 'Tahap Verifikasi Lapangan',
-        icon: '🔄',
       };
     }
     if (st.includes('revisi') || st.includes('perbaikan')) {
       return {
-        bg: 'bg-rose-50 text-rose-800 border-rose-300 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
+        bg: 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
         dot: 'bg-rose-500',
         text: 'Perlu Perbaikan Dokumen',
-        icon: '⚠️',
       };
     }
     if (st.includes('ditolak')) {
       return {
-        bg: 'bg-rose-50 text-rose-800 border-rose-300 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
+        bg: 'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-950/60 dark:text-rose-300 dark:border-rose-800',
         dot: 'bg-rose-500',
         text: 'Pengajuan Ditolak',
-        icon: '✕',
       };
     }
     return {
-      bg: 'bg-blue-50 text-blue-800 border-blue-300 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800',
-      dot: 'bg-blue-500 animate-pulse',
+      bg: 'bg-blue-50 text-blue-800 border-blue-200 dark:bg-blue-950/60 dark:text-blue-300 dark:border-blue-800',
+      dot: 'bg-blue-500',
       text: 'Menunggu Verifikasi Administrasi',
-      icon: '⏳',
     };
   };
 
   const statusConfig = getStatusBadgeConfig();
 
   return (
-    <div className="space-y-6 sm:space-y-8 w-full pb-12 font-sans">
+    <div className="space-y-5 w-full pb-12 font-sans">
       {/* Toast Notification Cetak */}
       {showPrintToast && (
-        <div className="fixed bottom-6 right-6 z-50 p-4 rounded-2xl bg-slate-900 text-white shadow-2xl flex items-center gap-3 border border-slate-700 animate-in fade-in slide-in-from-bottom-4">
-          <svg className="w-5 h-5 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <div className="fixed bottom-6 right-6 z-[100] px-4 py-2.5 rounded-lg bg-slate-900 text-white shadow-lg flex items-center gap-2.5 border border-slate-700">
+          <svg className="w-4 h-4 text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
           </svg>
-          <span className="text-xs font-semibold">Tanda Terima &amp; Bukti Pengajuan siap dicetak / diunduh (PDF)</span>
+          <span className="text-xs font-medium">Tanda Terima &amp; Bukti Pengajuan siap dicetak / diunduh (PDF)</span>
         </div>
       )}
 
       {/* Toast Notification Pengajuan Berhasil */}
       {submissionToast.show && (
-        <div className="fixed top-20 right-4 sm:right-6 z-50 p-5 rounded-3xl bg-emerald-700 text-white shadow-2xl max-w-md border border-emerald-500 animate-in fade-in slide-in-from-top-4">
+        <div className="fixed top-20 right-4 sm:right-6 z-[100] p-4 rounded-xl bg-emerald-700 text-white shadow-xl max-w-md border border-emerald-500">
           <div className="flex items-start gap-3.5">
             <div className="p-2 bg-white/20 rounded-2xl shrink-0">
               <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">

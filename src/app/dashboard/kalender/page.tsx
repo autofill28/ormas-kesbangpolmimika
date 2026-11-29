@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo } from 'react';
+import { createPortal } from 'react-dom';
 import {
   ORMAS_CALENDAR_DATA,
   OrmasCalendarItem,
@@ -164,26 +165,20 @@ export default function KalenderPage() {
       {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1">
-            <span className="w-2.5 h-2.5 rounded-full bg-blue-600"></span>
-            <span className="text-xs font-bold text-blue-900 uppercase tracking-widest">
-              Sistem Deteksi Masa Berlaku
-            </span>
-          </div>
-          <h1 className="text-2xl font-black text-slate-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
             Kalender &amp; Pemantauan Kadaluarsa Ormas
           </h1>
-          <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Mendeteksi tanggal mulai terbit SKT dan otomatis memantau tanggal kadaluarsa ormas di Kabupaten Mimika.
+          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+            Deteksi tanggal terbit SKT dan pemantauan jatuh tempo perpanjangan Ormas di Kabupaten Mimika.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 shrink-0">
           <button
             onClick={() => window.print()}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold text-slate-700 bg-white border border-slate-200 shadow-2xs hover:bg-slate-50 transition-all"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-medium text-slate-700 dark:text-slate-200 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors cursor-pointer"
           >
-            <svg className="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <svg className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" />
             </svg>
             <span>Cetak Jadwal</span>
@@ -193,106 +188,80 @@ export default function KalenderPage() {
 
       {/* Alert Notifikasi Berhasil */}
       {notificationSentOrmas && (
-        <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900 flex items-center justify-between animate-fade-in shadow-xs">
-          <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-full bg-emerald-600 text-white flex items-center justify-center font-bold">
-              ✓
-            </div>
+        <div className="p-3.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <svg className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M5 13l4 4L19 7" />
+            </svg>
             <div>
-              <p className="text-xs font-bold">Surat Peringatan Perpanjangan Terkirim!</p>
-              <p className="text-[11px] text-emerald-700">
-                Pemberitahuan resmi jatuh tempo SKT telah dikirim ke alamat email resmi <strong>{notificationSentOrmas}</strong>.
+              <p className="text-xs font-semibold">Surat Peringatan Perpanjangan Terkirim</p>
+              <p className="text-[11px] text-emerald-700 dark:text-emerald-300">
+                Pemberitahuan jatuh tempo SKT telah dikirim ke <strong>{notificationSentOrmas}</strong>.
               </p>
             </div>
           </div>
           <button
             onClick={() => setNotificationSentOrmas(null)}
-            className="text-xs text-emerald-700 hover:text-emerald-900 font-bold"
+            aria-label="Tutup"
+            className="p-1 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 dark:hover:bg-emerald-900/50 rounded-md transition-colors cursor-pointer"
           >
-            ✕
+            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            </svg>
           </button>
         </div>
       )}
 
-      {/* 4 Summary Stat Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Total Terpantau */}
-        <div className="bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border border-slate-200/80 dark:border-slate-800 transition-colors flex flex-col justify-between">
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Terpantau</span>
-            <div className="w-8 h-8 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 flex items-center justify-center">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
-              </svg>
-            </div>
-          </div>
-          <div className="mt-3">
-            <div className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">{metrics.total}</div>
-            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Organisasi dalam basis data</p>
-          </div>
-        </div>
+      {/* Ringkasan Masa Berlaku SKT Terpadu */}
+      <div className="bg-white dark:bg-slate-900 rounded-xl border border-slate-200/80 dark:border-slate-800 overflow-hidden">
+        <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-slate-800">
+          <button
+            type="button"
+            onClick={() => setStatusFilter('all')}
+            className={`p-4 sm:p-5 text-left transition-colors cursor-pointer ${
+              statusFilter === 'all' ? 'bg-slate-50/80 dark:bg-slate-800/40' : 'hover:bg-slate-50/50 dark:hover:bg-slate-800/20'
+            }`}
+          >
+            <p className="text-xs font-medium text-slate-500 dark:text-slate-400">Total Terpantau</p>
+            <p className="mt-1.5 text-2xl font-bold text-slate-900 dark:text-white tabular-nums">{metrics.total}</p>
+            <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">Organisasi dalam basis data</p>
+          </button>
 
-        {/* Masih Aktif */}
-        <div
-          onClick={() => setStatusFilter(statusFilter === 'aktif' ? 'all' : 'aktif')}
-          className={`bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
-            statusFilter === 'aktif' ? 'ring-2 ring-emerald-500 border-emerald-400' : 'border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-emerald-700 dark:text-emerald-400">Masih Aktif</span>
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 flex items-center justify-center border border-emerald-200/60 dark:border-emerald-800">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-          </div>
-          <div className="mt-3">
-            <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 tracking-tight">{metrics.aktif}</div>
-            <p className="text-xs text-slate-400 dark:text-slate-500 mt-0.5">Masa berlaku &gt; 90 hari</p>
-          </div>
-        </div>
+          <button
+            type="button"
+            onClick={() => setStatusFilter(statusFilter === 'aktif' ? 'all' : 'aktif')}
+            className={`p-4 sm:p-5 text-left transition-colors cursor-pointer ${
+              statusFilter === 'aktif' ? 'bg-emerald-50/60 dark:bg-emerald-950/30' : 'hover:bg-slate-50/50 dark:hover:bg-slate-800/20'
+            }`}
+          >
+            <p className="text-xs font-medium text-emerald-700 dark:text-emerald-400">Masih Aktif</p>
+            <p className="mt-1.5 text-2xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">{metrics.aktif}</p>
+            <p className="mt-0.5 text-[11px] text-slate-400 dark:text-slate-500">Masa berlaku &gt; 90 hari</p>
+          </button>
 
-        {/* Segera Berakhir */}
-        <div
-          onClick={() => setStatusFilter(statusFilter === 'segera_berakhir' ? 'all' : 'segera_berakhir')}
-          className={`bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
-            statusFilter === 'segera_berakhir' ? 'ring-2 ring-amber-500 border-amber-400' : 'border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-amber-700 dark:text-amber-400">Segera Berakhir</span>
-            <div className="w-8 h-8 rounded-lg bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 flex items-center justify-center border border-amber-200/60 dark:border-amber-800">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
-              </svg>
-            </div>
-          </div>
-          <div className="mt-3">
-            <div className="text-2xl font-bold text-amber-600 dark:text-amber-400 tracking-tight">{metrics.segeraBerakhir}</div>
-            <p className="text-xs text-amber-600 dark:text-amber-500 mt-0.5">Jatuh tempo dlm ≤ 90 hari</p>
-          </div>
-        </div>
+          <button
+            type="button"
+            onClick={() => setStatusFilter(statusFilter === 'segera_berakhir' ? 'all' : 'segera_berakhir')}
+            className={`p-4 sm:p-5 text-left transition-colors cursor-pointer ${
+              statusFilter === 'segera_berakhir' ? 'bg-amber-50/60 dark:bg-amber-950/30' : 'hover:bg-slate-50/50 dark:hover:bg-slate-800/20'
+            }`}
+          >
+            <p className="text-xs font-medium text-amber-700 dark:text-amber-400">Segera Berakhir</p>
+            <p className="mt-1.5 text-2xl font-bold text-amber-600 dark:text-amber-400 tabular-nums">{metrics.segeraBerakhir}</p>
+            <p className="mt-0.5 text-[11px] text-amber-600/80 dark:text-amber-400/80">Jatuh tempo dlm &le; 90 hari</p>
+          </button>
 
-        {/* Sudah Kadaluarsa */}
-        <div
-          onClick={() => setStatusFilter(statusFilter === 'kadaluarsa' ? 'all' : 'kadaluarsa')}
-          className={`bg-white dark:bg-slate-900 p-4 sm:p-5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between ${
-            statusFilter === 'kadaluarsa' ? 'ring-2 ring-rose-500 border-rose-400' : 'border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'
-          }`}
-        >
-          <div className="flex items-center justify-between">
-            <span className="text-xs font-medium text-rose-700 dark:text-rose-400">Sudah Kadaluarsa</span>
-            <div className="w-8 h-8 rounded-lg bg-rose-50 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 flex items-center justify-center border border-rose-200/60 dark:border-rose-800">
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-            </div>
-          </div>
-          <div className="mt-3">
-            <div className="text-2xl font-bold text-rose-600 dark:text-rose-400 tracking-tight">{metrics.kadaluarsa}</div>
-            <p className="text-xs text-rose-600 dark:text-rose-500 mt-0.5">Wajib perpanjangan SKT</p>
-          </div>
+          <button
+            type="button"
+            onClick={() => setStatusFilter(statusFilter === 'kadaluarsa' ? 'all' : 'kadaluarsa')}
+            className={`p-4 sm:p-5 text-left transition-colors cursor-pointer ${
+              statusFilter === 'kadaluarsa' ? 'bg-rose-50/60 dark:bg-rose-950/30' : 'hover:bg-slate-50/50 dark:hover:bg-slate-800/20'
+            }`}
+          >
+            <p className="text-xs font-medium text-rose-700 dark:text-rose-400">Sudah Kadaluarsa</p>
+            <p className="mt-1.5 text-2xl font-bold text-rose-600 dark:text-rose-400 tabular-nums">{metrics.kadaluarsa}</p>
+            <p className="mt-0.5 text-[11px] text-rose-600/80 dark:text-rose-400/80">Wajib perpanjangan SKT</p>
+          </button>
         </div>
       </div>
 
@@ -646,135 +615,139 @@ export default function KalenderPage() {
       </div>
 
       {/* Detail Modal Dialog */}
-      {selectedOrmas && (
+      {selectedOrmas && typeof document !== 'undefined' && createPortal(
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-2 sm:p-4 md:p-6 overflow-y-auto modal-backdrop"
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-950/60 p-4 overflow-y-auto modal-backdrop"
           onClick={() => setSelectedOrmas(null)}
         >
           <div
-            className="bg-white dark:bg-slate-900 rounded-xl max-w-xl w-full p-4 sm:p-6 shadow-xl border border-slate-200 dark:border-slate-800 relative my-auto max-h-[calc(100dvh-1rem)] sm:max-h-[90vh] flex flex-col overflow-hidden modal-card"
+            className="bg-white dark:bg-slate-900 rounded-xl max-w-xl w-full shadow-xl border border-slate-200 dark:border-slate-800 relative my-auto max-h-[90vh] flex flex-col overflow-hidden modal-card"
             onClick={(e) => e.stopPropagation()}
           >
-            <button
-              onClick={() => setSelectedOrmas(null)}
-              className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 w-7 h-7 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 flex items-center justify-center text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors text-xs z-10 shrink-0"
-            >
-              ✕
-            </button>
-
-            {/* Scrollable Body */}
-            <div className="overflow-y-auto flex-1 pr-0.5 sm:pr-1 space-y-4">
-              {/* Header Modal */}
-              <div className="pr-8">
+            {/* Header Modal */}
+            <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-800 flex items-start justify-between gap-3 shrink-0">
+              <div className="min-w-0">
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[10px] font-semibold uppercase tracking-wider bg-blue-50 dark:bg-blue-950/60 text-blue-800 dark:text-blue-300 px-2 py-0.5 rounded border border-blue-100 dark:border-blue-800">
+                  <span className="text-[11px] font-medium bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 px-2 py-0.5 rounded">
                     {selectedOrmas.jenisOrmas}
                   </span>
                   <span className="text-xs text-slate-400 dark:text-slate-500 font-mono">{selectedOrmas.id}</span>
                 </div>
-                <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white leading-snug">
+                <h3 className="text-base font-bold text-slate-900 dark:text-white leading-snug">
                   {selectedOrmas.namaOrmas}
                 </h3>
                 {selectedOrmas.singkatan && (
-                  <p className="text-xs font-semibold text-blue-800 mt-0.5">
-                    ({selectedOrmas.singkatan})
+                  <p className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-0.5">
+                    Singkatan: {selectedOrmas.singkatan}
                   </p>
                 )}
               </div>
+              <button
+                type="button"
+                onClick={() => setSelectedOrmas(null)}
+                aria-label="Tutup"
+                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors shrink-0 cursor-pointer"
+              >
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
 
-              {/* Status Expiry Box */}
+            {/* Scrollable Body */}
+            <div className="p-5 overflow-y-auto flex-1 space-y-4">
               {(() => {
                 const calc = calculateExpiryStatus(selectedOrmas.tanggalKadaluarsa);
                 return (
                   <div
-                    className={`p-3.5 sm:p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
+                    className={`p-3.5 rounded-lg border flex flex-col sm:flex-row sm:items-center justify-between gap-2 ${
                       calc.status === 'kadaluarsa'
-                        ? 'bg-rose-50 border-rose-200 text-rose-900'
+                        ? 'bg-rose-50 dark:bg-rose-950/30 border-rose-200 dark:border-rose-800 text-rose-900 dark:text-rose-200'
                         : calc.status === 'segera_berakhir'
-                        ? 'bg-amber-50 border-amber-200 text-amber-900'
-                        : 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                        ? 'bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 text-amber-900 dark:text-amber-200'
+                        : 'bg-emerald-50 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-emerald-900 dark:text-emerald-200'
                     }`}
                   >
                     <div>
-                      <span className="text-[10px] font-extrabold uppercase tracking-widest block">
-                        Status Masa Berlaku
-                      </span>
-                      <p className="text-xs sm:text-sm font-black mt-0.5">{calc.statusLabel}</p>
-                      <p className="text-[11px] sm:text-xs font-medium mt-0.5">{calc.message}</p>
+                      <span className="text-[11px] font-medium opacity-80 block">Status Masa Berlaku</span>
+                      <p className="text-xs sm:text-sm font-bold mt-0.5">{calc.statusLabel}</p>
+                      <p className="text-[11px] mt-0.5 opacity-90">{calc.message}</p>
                     </div>
-                    <div className="sm:text-right border-t sm:border-t-0 pt-1.5 sm:pt-0 border-current/10">
-                      <span className="text-[10px] sm:text-xs font-bold block">Durasi</span>
-                      <span className="text-xs font-mono">{selectedOrmas.masaBerlakuTahun} Tahun</span>
+                    <div className="sm:text-right border-t sm:border-t-0 pt-1.5 sm:pt-0 border-current/10 shrink-0">
+                      <span className="text-[11px] font-medium opacity-80 block">Durasi</span>
+                      <span className="text-xs font-mono font-semibold">{selectedOrmas.masaBerlakuTahun} Tahun</span>
                     </div>
                   </div>
                 );
               })()}
 
-              {/* Metadata Detail */}
-              <div className="bg-slate-50 rounded-2xl p-3.5 sm:p-4 border border-slate-200/80 text-xs space-y-2">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-2 py-1 border-b border-slate-200/60">
-                  <span className="font-bold text-slate-500">Nomor SKT:</span>
-                  <span className="sm:col-span-2 font-mono font-bold text-slate-900 break-all">{selectedOrmas.nomorSk}</span>
+              <dl className="divide-y divide-slate-100 dark:divide-slate-800 border-t border-b border-slate-100 dark:border-slate-800 text-xs">
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <dt className="text-slate-500 dark:text-slate-400 font-medium">Nomor SKT</dt>
+                  <dd className="font-mono font-semibold text-slate-900 dark:text-white break-all sm:text-right">{selectedOrmas.nomorSk}</dd>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-2 py-1 border-b border-slate-200/60">
-                  <span className="font-bold text-slate-500">Tanggal Mulai Terbit:</span>
-                  <span className="sm:col-span-2 font-medium text-slate-900">
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <dt className="text-slate-500 dark:text-slate-400 font-medium">Tanggal Mulai Terbit</dt>
+                  <dd className="font-medium text-slate-900 dark:text-slate-100 sm:text-right">
                     {new Date(selectedOrmas.tanggalMulai).toLocaleDateString('id-ID', {
                       day: 'numeric',
                       month: 'long',
                       year: 'numeric',
                     })}
-                  </span>
+                  </dd>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-2 py-1 border-b border-slate-200/60">
-                  <span className="font-bold text-slate-500">Tanggal Kadaluarsa:</span>
-                  <span className="sm:col-span-2 font-medium text-slate-900">
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <dt className="text-slate-500 dark:text-slate-400 font-medium">Tanggal Kadaluarsa</dt>
+                  <dd className="font-medium text-slate-900 dark:text-slate-100 sm:text-right">
                     {new Date(selectedOrmas.tanggalKadaluarsa).toLocaleDateString('id-ID', {
                       day: 'numeric',
                       month: 'long',
                       year: 'numeric',
                     })}
-                  </span>
+                  </dd>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-2 py-1 border-b border-slate-200/60">
-                  <span className="font-bold text-slate-500">Ketua Umum:</span>
-                  <span className="sm:col-span-2 font-bold text-slate-900">{selectedOrmas.ketuaUmum}</span>
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <dt className="text-slate-500 dark:text-slate-400 font-medium">Ketua Umum</dt>
+                  <dd className="font-semibold text-slate-900 dark:text-slate-100 sm:text-right">{selectedOrmas.ketuaUmum}</dd>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-2 py-1 border-b border-slate-200/60">
-                  <span className="font-bold text-slate-500">Wilayah Distrik:</span>
-                  <span className="sm:col-span-2 text-slate-800">Distrik {selectedOrmas.distrik}</span>
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <dt className="text-slate-500 dark:text-slate-400 font-medium">Wilayah Distrik</dt>
+                  <dd className="text-slate-800 dark:text-slate-200 sm:text-right">Distrik {selectedOrmas.distrik}</dd>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-2 py-1 border-b border-slate-200/60">
-                  <span className="font-bold text-slate-500">Alamat Sekretariat:</span>
-                  <span className="sm:col-span-2 text-slate-800 leading-relaxed">{selectedOrmas.alamat}</span>
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-start sm:justify-between gap-1">
+                  <dt className="text-slate-500 dark:text-slate-400 font-medium shrink-0">Alamat Sekretariat</dt>
+                  <dd className="text-slate-800 dark:text-slate-200 leading-relaxed sm:text-right">{selectedOrmas.alamat}</dd>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-0.5 sm:gap-2 py-1">
-                  <span className="font-bold text-slate-500">Kontak Resmi:</span>
-                  <span className="sm:col-span-2 text-slate-800 break-words">{selectedOrmas.telepon} • {selectedOrmas.email}</span>
+                <div className="py-2.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1">
+                  <dt className="text-slate-500 dark:text-slate-400 font-medium">Kontak Resmi</dt>
+                  <dd className="text-slate-800 dark:text-slate-200 break-words sm:text-right">{selectedOrmas.telepon} &bull; {selectedOrmas.email}</dd>
                 </div>
-              </div>
+              </dl>
             </div>
 
             {/* Modal Actions */}
-            <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 pt-3 border-t border-slate-100 shrink-0 mt-3">
+            <div className="px-5 py-3.5 bg-slate-50/70 dark:bg-slate-900/60 border-t border-slate-100 dark:border-slate-800 flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-2 shrink-0">
               <button
+                type="button"
                 onClick={() => setSelectedOrmas(null)}
-                className="w-full sm:w-auto px-4 py-2.5 text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition-colors text-center"
+                className="px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-300 bg-white dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 rounded-lg transition-colors text-center cursor-pointer"
               >
                 Tutup
               </button>
               <button
+                type="button"
                 onClick={() => {
                   handleSendReminder(selectedOrmas);
                   setSelectedOrmas(null);
                 }}
-                className="w-full sm:w-auto px-4 py-2.5 text-xs font-bold text-white bg-amber-600 hover:bg-amber-700 rounded-xl transition-colors shadow-xs text-center"
+                className="px-4 py-2 text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-amber-600 dark:hover:bg-amber-500 rounded-lg transition-colors text-center cursor-pointer"
               >
                 Kirim Notifikasi Perpanjangan
               </button>
             </div>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

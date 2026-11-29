@@ -37,6 +37,11 @@ export interface OrmasSubmission {
   userId?: string;
   kategori?: string;
   isCustomSubmission?: boolean;
+  totalDokumen?: number;
+  totalSurat?: number;
+  totalPengurus?: number;
+  totalAnggota?: number;
+  kelengkapanPersen?: number;
 }
 
 export interface RegisteredOrmas {

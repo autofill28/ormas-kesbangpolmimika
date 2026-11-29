@@ -139,7 +139,7 @@ export default function ProfilPage() {
             <button
               type="submit"
               disabled={emailStatus === 'saving'}
-              className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-blue-900 hover:bg-blue-800 dark:bg-blue-600 dark:hover:bg-blue-500 transition-colors shadow-2xs disabled:opacity-60"
+              className="px-4 py-2 rounded-lg text-xs font-semibold text-white bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 transition-colors disabled:opacity-60 cursor-pointer"
             >
               {emailStatus === 'saving' ? 'Menyimpan...' : 'Simpan Email'}
             </button>
